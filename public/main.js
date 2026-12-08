@@ -1,8 +1,10 @@
 (() => {
+  window.CP = true;   // (the page checks the script arrived; if it didn't, the page lets the first screen in itself)
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const pad = (n) => String(n).padStart(2, "0");
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // whatever the visitor sets moving goes at once and settles, coming or going (nothing eases in)
   const OUT = "cubic-bezier(.23, 1, .32, 1)";
@@ -23,7 +25,48 @@
 
   // the intro plays once per visit (the page marks it before anything paints); the stills start once it's done
   let introDone = !html.classList.contains("intro");
-  if (introDone) html.classList.add("ready");   // (from here on the header's switch comes and goes quickly; styles.css)
+
+  /* ======================================================================
+     COMING IN — the first screen is held back as the page opens (.enter, set before anything paints) and let go here:
+     after the intro on the first page of a visit, otherwise as soon as the first still and the type are in (it never
+     waits long). styles.css brings each piece in. His name comes up a letter at a time: each letter is set as its own
+     piece, exactly where it sits in the name set whole (measured from the name's place on the first screen, so the
+     spacing between each pair is kept); once they're up, the whole name takes over again
+     ====================================================================== */
+  const nameSlot = $("#hero-name"), nameBig = $("#name");
+  let letters = null, came = !html.classList.contains("enter");
+  if (!came) {
+    letters = document.createElement("span");
+    letters.className = "name-letters";
+    let i = 0;
+    [...$(".name-whole", nameBig).textContent].forEach((ch, k) => {
+      if (!ch.trim()) { i += 2; return; }   // (a beat between his names)
+      const el = document.createElement("i");
+      el.textContent = ch;
+      el.dataset.k = k;
+      el.style.setProperty("--i", i++);
+      letters.appendChild(el);
+    });
+    nameBig.appendChild(letters);
+  }
+  const layLetters = () => {
+    const text = $("span", nameSlot)?.firstChild;
+    if (!letters || !text || text.nodeType !== 3) return;
+    const size = parseFloat(getComputedStyle(nameSlot).fontSize), x0 = nameSlot.getBoundingClientRect().left;
+    const range = document.createRange();
+    [...letters.children].forEach((el) => {
+      range.setStart(text, +el.dataset.k);
+      range.setEnd(text, +el.dataset.k + 1);
+      el.style.left = `${((range.getBoundingClientRect().left - x0) / size).toFixed(4)}em`;
+    });
+    nameBig.classList.add("is-split");
+  };
+  const come = () => {
+    if (came) return;
+    came = true;
+    html.classList.remove("enter", "intro");
+    setTimeout(() => { nameBig.classList.remove("is-split"); letters?.remove(); letters = null; }, 2600);
+  };
 
   /* ======================================================================
      THE SCREEN — three stills from each of the four films, all in the one frame, one dissolving into the next: the
@@ -109,11 +152,10 @@
   show(0);
 
   /* ---------- The intro, as on Painter.Studio: a small frame flicks through the work while a count runs up, then opens
-     out into the picture on the first screen; his name rises and the rest comes in (styles.css). It never waits long
-     for a slow network ---------- */
+     out into the picture on the first screen, and the rest of the first screen comes in. It never waits long for a
+     slow network ---------- */
   if (!introDone) {
     const frame = $("#loader-frame"), count = $("#loader-count"), scr = $(".screen", screen);
-    const pause = (ms) => new Promise((r) => setTimeout(r, ms));
     const names = [...new Set($$(".tile").map((tl) => bySlug.get(tl.dataset.slug)?.stills[0]).filter(Boolean))];
     const imgs = names.map((n) => {
       const img = new Image();
@@ -130,10 +172,10 @@
       scr.style.clipPath = `inset(${r.top - s.top}px ${s.right - r.right}px ${s.bottom - r.bottom}px ${r.left - s.left}px)`;
       scr.getBoundingClientRect();   // commit the start
       scr.style.transition = "";
-      html.classList.remove("intro");
+      come();
       try { sessionStorage.setItem("cp-intro", "1"); } catch (e) {}
       requestAnimationFrame(() => requestAnimationFrame(() => { scr.style.clipPath = "inset(0px 0px 0px 0px)"; }));
-      setTimeout(() => { scr.style.clipPath = ""; introDone = true; html.classList.add("ready"); wake(); }, 1500);
+      setTimeout(() => { scr.style.clipPath = ""; introDone = true; wake(); }, 1500);
     };
     const FLICKS = 24;
     let n = 0;
@@ -147,6 +189,10 @@
       else firstReady.then(() => { imgs.forEach((im) => im.classList.remove("on")); setTimeout(finish, 60); });
     };
     Promise.race([Promise.all(imgs.map((im) => im.decode().catch(() => {}))), pause(2500)]).then(() => setTimeout(flick, 250));
+  } else if (!came) {
+    // no intro this time: the first screen comes in once its first still and the type are there
+    Promise.race([Promise.all([loaded(shots[0]), document.fonts.ready]), pause(1200)])
+      .then(() => requestAnimationFrame(() => requestAnimationFrame(come)));
   }
   // the switch changes the reel: the other half's films from the first, its first still dissolving in over what was up
   // (once it's loaded; the other half's first stills load early, once the page has settled, with each film's first)
@@ -171,37 +217,32 @@
 
   /* ======================================================================
      THE HEADER — the page slides up over the pinned screen, which dims, goes out of focus and then rests. As it comes
-     it pushes his name and the switch up off the first screen and into the header: the name shrinks into the left,
-     the switch settles in the middle (on a phone, just under the header). Both are the header's all along, laid over
-     the places kept for them on the first screen; here those places are measured, and the header told where each
-     starts and ends. The move itself is styles.css's, tied to the scroll where the browser can do that; where it
-     can't, it's given how far the page has come (--p). Once the page is under the header, the header takes its ground
+     it pushes his name up off the first screen and into the header, where it shrinks into the left; nothing else goes
+     with it. The name is the header's all along, laid over the place kept for it on the first screen; here that place
+     is measured, and the header told where the name starts and ends. The move itself is styles.css's, tied to the
+     scroll where the browser can do that; where it can't, it's given how far the page has come (--p). Once the page
+     is under the header, the header takes its ground. And the dock (the switch, for the selected works) springs up
+     at the foot of the screen once the works have come up, and drops away again on the way back to the first screen
      ====================================================================== */
-  const shade = $(".hero-shade"), foot = $(".hero-foot"), nameSlot = $("#hero-name"), switchSlot = $(".toggle", foot);
-  const nameBig = $("#name"), mark = $(".mark", bar), barSwitch = $(".toggle", bar);
+  const shade = $(".hero-shade"), heroTop = $(".hero-top"), mark = $(".mark", bar), dock = $("#dock");
   // how far the page travels before it covers the screen (span) and before it's under the header (travel): measured,
   // not read on every scroll
   let span = 1, travel = 1;
-  const dock = () => {
-    html.classList.add("measuring");   // (everything where it rests, however far the page has come)
+  const seat = () => {
     const h = hero.getBoundingClientRect(), b = bar.getBoundingClientRect();
     const n0 = nameSlot.getBoundingClientRect(), n1 = mark.getBoundingClientRect();
-    const s0 = switchSlot.getBoundingClientRect(), s1 = barSwitch.getBoundingClientRect();
     const scale = parseFloat(getComputedStyle(mark).fontSize) / parseFloat(getComputedStyle(nameBig).fontSize);
-    html.classList.remove("measuring");
     const set = (k, v) => bar.style.setProperty(k, `${v.toFixed(2)}px`);
     set("--nx0", n0.left - h.left); set("--ny0", n0.top - h.top);       // his name: from its place on the first screen…
     set("--nx1", n1.left - b.left); set("--ny1", n1.top - b.top);       // …to the small name's place, at its size
     bar.style.setProperty("--ns", scale.toFixed(5));
-    hero.style.setProperty("--rise", `${(n0.top - h.top - (n1.top - b.top)).toFixed(2)}px`);   // (how far up his name goes)
-    set("--tx0", (s0.left - h.left) - (s1.left - b.left));              // the switch: how far its place in the details
-    set("--ty0", (s0.top - h.top) - (s1.top - b.top));                  // is from its place in the header
-    html.classList.add("docks");   // from here the header's own are what's seen
+    layLetters();
+    html.classList.add("docks");   // from here the header's name is the one that's seen
   };
   const measure = () => {
     span = Math.max(1, hero.offsetHeight);
     travel = Math.max(1, span - bar.offsetHeight);
-    dock();
+    seat();
   };
   const onScroll = () => {
     const y = window.scrollY, c = clamp(y / span, 0, 1), p = clamp(y / travel, 0, 1);
@@ -212,6 +253,8 @@
     }
     bar.classList.toggle("is-docking", p > 0.99);   // the small name can be reached once it's there
     bar.classList.toggle("is-solid", y >= travel - 0.5);
+    heroTop.classList.toggle("is-gone", p > 0.8);   // (the film's line can't be reached once it's faded away)
+    dock.classList.toggle("is-on", y > 150);   // (the works are up: room for the dock on them)
     if ((c >= 0.999) !== covered) {
       covered = c >= 0.999;
       wake();
@@ -223,7 +266,7 @@
 
   /* ======================================================================
      THE SWITCH — narrative or commercial work. The pill slides under the one that's on, and the frames change over
-     to that half. There are two, kept in step: the header's, and the one that keeps its place on the first screen
+     to that half. There are two, kept in step: the one in the details on the first screen, and the dock
      ====================================================================== */
   const toggles = $$(".toggle"), opts = $$(".opt");
   const groups = $$(".group", groupsEl);
@@ -545,7 +588,6 @@
     entries.forEach((e) => { passed[sections.indexOf(e.target)] = e.isIntersecting || e.boundingClientRect.top < 0; });
     const on = passed.lastIndexOf(true);
     navLinks.forEach((a, i) => a.classList.toggle("is-on", i === on));
-    bar.classList.toggle("no-switch", on > 0);   // the switch is for the selected works: past them, it goes
   }, { rootMargin: "0px 0px -50% 0px" });
   sections.forEach((el) => el && lights.observe(el));
 
