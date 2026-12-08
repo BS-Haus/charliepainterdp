@@ -139,14 +139,25 @@ def awards():
     )
 
 
+def name_text(name="Charlie Painter"):
+    """His name as it's set: at the name's tight tracking three pairs run into one another (each a's tail into the
+    stem after it, in Charlie and in Painter, and the r's arm into the l), so the first letter of each is marked to be
+    given a little more room after it."""
+    out = esc(name)
+    for pair, cls in (("ar", "k-a"), ("rl", "k-rl"), ("ai", "k-a")):
+        out = out.replace(pair, f'<span class="{cls}">{pair[0]}</span>{pair[1]}', 1)
+    return out
+
+
 def name_mark(name="Charlie Painter"):
     """The wordmark: his name, in one piece, so it can rise out of its mask."""
-    return f'<span aria-hidden="true">{esc(name)}</span>'
+    return f'<span aria-hidden="true">{name_text(name)}</span>'
 
 
 first = FILMS[REEL[0]["slug"]]
 out = (ROOT / "template.html").read_text()
 out = out.replace("{{NAME}}", name_mark())
+out = out.replace("{{NAME_TEXT}}", name_text())
 out = out.replace("{{SCREEN}}", screen())
 out = out.replace("{{TICKER}}", ticker())
 out = out.replace("{{FIRST_SLUG}}", first["slug"]).replace("{{FIRST_TITLE}}", esc(first["title"]))

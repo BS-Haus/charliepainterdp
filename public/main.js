@@ -50,13 +50,18 @@
     nameBig.appendChild(letters);
   }
   const layLetters = () => {
-    const text = $("span", nameSlot)?.firstChild;
-    if (!letters || !text || text.nodeType !== 3) return;
+    if (!letters) return;
+    // every character of the name where it stands on the first screen (the name is in more than one piece of text:
+    // two of its letters are marked for a little more room)
+    const chars = [], walk = document.createTreeWalker(nameSlot, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) for (let i = 0; i < n.length; i++) chars.push([n, i]);
     const size = parseFloat(getComputedStyle(nameSlot).fontSize), x0 = nameSlot.getBoundingClientRect().left;
     const range = document.createRange();
+    if ([...letters.children].some((el) => !chars[+el.dataset.k])) return;
     [...letters.children].forEach((el) => {
-      range.setStart(text, +el.dataset.k);
-      range.setEnd(text, +el.dataset.k + 1);
+      const [node, i] = chars[+el.dataset.k];
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
       el.style.left = `${((range.getBoundingClientRect().left - x0) / size).toFixed(4)}em`;
     });
     nameBig.classList.add("is-split");

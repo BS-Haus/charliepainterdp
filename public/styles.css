@@ -72,6 +72,10 @@ i { font-style: normal; }
 .hero-name, .name, .mark { margin: 0 0 0 -.045em; line-height: .78; font-family: "Helvetica Neue", "Inter Tight", Arial, sans-serif; font-weight: 500; letter-spacing: -0.048em; white-space: nowrap; }
 :is(.hero-name, .name, .mark) > span { display: inline-block; padding: 0 .05em .06em 0; }
 .hero-name, .name { overflow: hidden; font-size: var(--name); pointer-events: none; }
+/* (at that tracking an a's tail runs into the stem after it, and the r's arm into the l: each of those gets a little
+   more room after it, at every size) */
+.k-a { letter-spacing: -0.008em; }
+.k-rl { letter-spacing: -0.014em; }
 /* (the large one, on its way: from its place on the first screen to the small one's place, at the small one's size;
    it gives way to the small one, which is sharp at that size, as it lands) */
 .name { position: absolute; left: 0; top: 0; margin: 0; transform-origin: 0 0; visibility: hidden; opacity: calc((1 - var(--p, 0)) * 250);
@@ -132,7 +136,12 @@ i { font-style: normal; }
 .screen { position: absolute; inset: 0; display: block; overflow: hidden; clip-path: inset(0 0 0 0); transition: clip-path 1.25s var(--inout); }
 .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1s var(--ease), transform 2.2s var(--expo); user-select: none; -webkit-user-drag: none; }
 .screen img.is-on { opacity: 1; }
-.view-film { position: absolute; z-index: 2; top: 14px; left: 16px; pointer-events: none; white-space: nowrap; text-shadow: 0 1px 10px rgb(0 0 0 / .55); transition: opacity .9s var(--expo) .9s; }
+/* (View film: at the frame's foot, left, there only while the pointer is on the picture or the keyboard is; on a
+   touch screen, where nothing hovers, it's simply there) */
+.view-film { position: absolute; z-index: 2; left: 16px; bottom: 14px; pointer-events: none; white-space: nowrap; text-shadow: 0 1px 10px rgb(0 0 0 / .6); opacity: 0; transform: translateY(6px);
+  transition: opacity .2s var(--out), transform .3s var(--out); }
+.screen-link:hover .view-film, .screen-link:focus-visible .view-film { opacity: 1; transform: none; }
+@media (hover: none) { .view-film { opacity: 1; transform: none; transition: opacity .9s var(--expo) .9s; } }
 /* the foot, on twelve columns: his name's place at the left; at the right, level with the name's foot, the details:
    what he does, where he's based, and the narrative / commercial switch. The page covers them as it comes */
 .hero-foot { position: absolute; z-index: 2; left: var(--pad); right: var(--pad); bottom: var(--pad); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--cg); align-items: end; pointer-events: none; }
@@ -183,7 +192,7 @@ i { font-style: normal; }
 .enter .reel-now { opacity: 0; transform: translateY(-8px); }
 .enter .ticker-list { transform: scaleX(0); }
 .enter .nav a { opacity: 0; transform: translateY(-8px); }
-.enter .view-film { opacity: 0; }
+.enter .screen-link .view-film { opacity: 0; }
 
 /* THE SCROLL — as the page slides up over the first screen, the screen dims and goes out of focus, the line at the top
    left goes, and his name travels to the header. Tied to the scroll itself where the browser can do that (no script,
@@ -434,7 +443,7 @@ i { font-style: normal; }
   .ticker-list { width: 76px; }
   .ticker-kind { margin-left: auto; }
   .stage { top: calc(var(--bar) + 40px); bottom: calc(var(--pad) + var(--name) * .84 + 94px); left: 0; right: 0; }
-  .view-film { top: 10px; left: var(--pad); }
+  .view-film { bottom: 10px; left: var(--pad); }
   .hero-foot { grid-template-columns: minmax(0, 1fr); }
   .hero-name, .hero-details { grid-column: 1; grid-row: auto; }
   .hero-details { gap: 16px; margin-top: 8px; padding: 0; }
