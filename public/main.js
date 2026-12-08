@@ -21,50 +21,39 @@
   const work = $("#work"), groupsEl = $("#groups"), bar = $("#bar");
   let openSheet = null;
 
-  /* ---------- The intro plays once per visit (the page marks it before anything paints). It holds on black until the
-     screen has its first still to open onto (the page lets it go after 1.5s anyway); the stills start once it's done */
-  const intro = html.classList.contains("intro");
-  let introDone = !intro;
-  if (intro) {
-    let rolling = false;
-    const roll = () => {
-      if (rolling) return;
-      rolling = true;
-      html.classList.remove("is-waiting");
-      setTimeout(() => {
-        html.classList.remove("intro");
-        try { sessionStorage.setItem("cp-intro", "1"); } catch (e) {}
-        introDone = true;
-        wake();
-      }, 5000);   // the intro's own clock (styles.css)
-    };
-    if (shots[0].complete) roll();
-    else shots[0].addEventListener("load", roll, { once: true });
-    shots[0].addEventListener("error", roll, { once: true });
-    setTimeout(roll, 1500);
-  }
-
-  /* ---------- The name: a small title above the picture (the stylesheet sizes it), shown once its face has loaded. The
-     title and the film under the picture are measured, so the picture can take exactly what they leave ---------- */
-  const heroName = $("#hero-name"), heroTitle = $(".hero-title"), tickerEl = $("#ticker");
-  const fitName = () => {
-    html.style.setProperty("--title-h", `${heroTitle.offsetHeight}px`);
-    html.style.setProperty("--ticker-h", `${tickerEl.offsetHeight}px`);
-    heroName.classList.add("is-fit");
-  };
-  document.fonts.ready.then(fitName);
-  document.fonts.addEventListener("loadingdone", fitName);
-  setTimeout(fitName, 2500);   // whatever happens with the fonts, show the name
-  window.addEventListener("resize", fitName);
+  // the intro plays once per visit (the page marks it before anything paints); the stills start once it's done
+  let introDone = !html.classList.contains("intro");
 
   /* ======================================================================
-     THE SCREEN — three stills from each of the best films, one dissolving into the next: the narrative films, or the
-     commercial ones, whichever the switch is on. The line has a segment for each film that fills while its stills are
-     up; click one to go to that film, click the screen to open it. It rests while it's covered, while a film is open,
-     and while the page is hidden
+     THE SCREEN — three stills from each of the four films, each at its own shape, one dissolving into the next: the
+     narrative films, or the commercial ones, whichever the switch is on. Top left is the film that's up, and a line
+     for each film that fills while its stills are up; click one to go to that film, click the picture to open it. It
+     rests while it's covered, while a film is open, and while the page is hidden
      ====================================================================== */
   const SHOT = 2400;   // how long each still is up
-  const allTicks = $$(".tick"), tickNow = $(".ticker-now"), tickTitle = $("#ticker-title"), tickKind = $("#ticker-kind");
+  const allTicks = $$(".tick"), tickNow = $("#ticker"), tickIndex = $("#ticker-index"), tickTitle = $("#ticker-title"), tickKind = $("#ticker-kind");
+  // where a still's own shape puts its picture on the stage. It hangs from the top (--pic-anchor: 0; on a phone it sits
+  // in the middle, .5), but never so high that his name misses it: a wide picture comes down until the name lies over
+  // its foot (--pic-tuck: how much of the name's height). View film then sits in the top corner of the picture that's up
+  const stage = $("#stage"), heroName = $("#hero-name");
+  const seat = (img) => {
+    const cs = getComputedStyle(stage), w = stage.clientWidth, h = stage.clientHeight, a = parseFloat(img.dataset.ar) || 2.39;
+    const anchor = parseFloat(cs.getPropertyValue("--pic-anchor")) || 0, tuck = parseFloat(cs.getPropertyValue("--pic-tuck")) || 0;
+    const pw = Math.min(w, h * a), ph = pw / a;
+    let y = (h - ph) * anchor;
+    if (tuck) {
+      const n = heroName.getBoundingClientRect(), s = stage.getBoundingClientRect();
+      y = clamp(n.top - s.top + n.height * tuck - ph, y, h - ph);
+    }
+    img.style.objectPosition = `50% ${y.toFixed(1)}px`;
+    return { x: (w - pw) / 2, y };
+  };
+  const frameUp = (img) => {
+    const { x, y } = seat(img);
+    stage.style.setProperty("--pic-x", `${x.toFixed(1)}px`);
+    stage.style.setProperty("--pic-y", `${y.toFixed(1)}px`);
+  };
+  const seatAll = () => { allShots.forEach(seat); frameUp(cur); };
   let reelGroup = shots[0].dataset.group, ticks, segs, runs;
   // the dashes for the reel that's showing, and each film's stills in it
   const cast = () => {
@@ -102,6 +91,7 @@
       // the one underneath goes once the new one has covered it
       setTimeout(() => { if (!prev.classList.contains("is-on")) prev.classList.remove("was-on"); }, reduceMotion ? 0 : 1000);
     }
+    frameUp(shot);
     // the next stills start loading before they're needed
     load(shot);
     [1, 2].forEach((d) => load(shots[(at + d) % shots.length]));
@@ -111,10 +101,10 @@
       screen.href = `/${p.slug}`;
       screen.setAttribute("aria-label", `Open ${p.title}`);
       if (tickTitle.textContent !== p.name) {
-        tickTitle.textContent = p.name;
-        tickKind.textContent = KINDS[p.kind] || p.kind;
-        // the name of the film that's up fades in as it changes
-        if (!reduceMotion) tickNow.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: "cubic-bezier(.4, 0, .2, 1)" });
+        const set = () => { tickIndex.textContent = pad(f + 1); tickTitle.textContent = p.name; tickKind.textContent = KINDS[p.kind] || p.kind; };
+        // the film that's up changes over with a small lift: out, then in under its new name
+        if (reduceMotion || !introDone) set();
+        else { tickNow.classList.add("swap"); setTimeout(() => { set(); tickNow.classList.remove("swap"); }, 180); }
       }
     }
     fill();
@@ -138,7 +128,51 @@
     if (to) loaded(to).then(() => { if (shots.includes(to)) { show(shots.indexOf(to)); wake(); } });
   }));
   document.addEventListener("visibilitychange", wake);
+  window.addEventListener("resize", seatAll);
+  document.fonts.ready.then(seatAll);   // (his name's size settles with its face)
+  seatAll();
   show(0);
+
+  /* ---------- The intro, as on Painter.Studio: a small frame flicks through the work while a count runs up, then opens
+     out into the picture on the first screen; his name rises and the rest comes in (styles.css). It never waits long
+     for a slow network ---------- */
+  if (!introDone) {
+    const frame = $("#loader-frame"), count = $("#loader-count"), scr = $(".screen", screen);
+    const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+    const names = [...new Set($$(".tile").map((tl) => bySlug.get(tl.dataset.slug)?.stills[0]).filter(Boolean))];
+    const imgs = names.map((n) => {
+      const img = new Image();
+      img.src = `/media/stills/${n}.jpg`;
+      img.alt = "";
+      frame.appendChild(img);
+      return img;
+    });
+    const firstReady = Promise.race([loaded(shots[0]), pause(5000)]);
+    const finish = () => {
+      // the screen takes the frame's shape, then lets go: it opens out to the whole picture
+      const r = frame.getBoundingClientRect(), s = scr.getBoundingClientRect();
+      scr.style.transition = "none";
+      scr.style.clipPath = `inset(${r.top - s.top}px ${s.right - r.right}px ${s.bottom - r.bottom}px ${r.left - s.left}px)`;
+      scr.getBoundingClientRect();   // commit the start
+      scr.style.transition = "";
+      html.classList.remove("intro");
+      try { sessionStorage.setItem("cp-intro", "1"); } catch (e) {}
+      requestAnimationFrame(() => requestAnimationFrame(() => { scr.style.clipPath = "inset(0px 0px 0px 0px)"; }));
+      setTimeout(() => { scr.style.clipPath = ""; introDone = true; wake(); }, 1500);
+    };
+    const FLICKS = 24;
+    let n = 0;
+    const flick = () => {
+      imgs.forEach((im) => im.classList.remove("on"));
+      imgs[n % imgs.length]?.classList.add("on");
+      n++;
+      count.textContent = pad(Math.min(100, Math.round((n / FLICKS) * 100)));
+      // fast in the middle, easing out towards the end
+      if (n < FLICKS) setTimeout(flick, n < 4 ? 140 : n > FLICKS - 5 ? 110 + (n - (FLICKS - 5)) * 40 : 70);
+      else firstReady.then(() => { imgs.forEach((im) => im.classList.remove("on")); setTimeout(finish, 60); });
+    };
+    Promise.race([Promise.all(imgs.map((im) => im.decode().catch(() => {}))), pause(2500)]).then(() => setTimeout(flick, 250));
+  }
   // the switch changes the reel: the other half's films from the first, its first still dissolving in over what was up
   // (once it's loaded; the other half's first stills load early, once the page has settled, with each film's first)
   let reeling = 0;
@@ -161,17 +195,17 @@
   else window.addEventListener("load", warm, { once: true });
 
   /* ======================================================================
-     THE BAR — the page slides up over the pinned screen, which dims and then rests. The bar on the page's top edge
-     rides up with it; when it reaches the top it stays as the header and the small name joins it
+     THE HEADER — the page slides up over the pinned screen, which dims, goes out of focus and then rests. Once the
+     page is under the header, the header takes its ground and the small name joins it
      ====================================================================== */
-  // how far the page travels before it covers the screen (and the bar reaches the top): measured, not read on every scroll
+  // how far the page travels before it covers the screen: measured, not read on every scroll
   const shade = $(".hero-shade");
   let span = 1;
-  const measure = () => { span = Math.max(1, hero.offsetHeight - bar.offsetHeight); };
+  const measure = () => { span = Math.max(1, hero.offsetHeight); };
   const onScroll = () => {
     const y = window.scrollY, c = clamp(y / span, 0, 1);
-    if (!scrollLinked) { shade.style.opacity = (c * 0.85).toFixed(3); bar.style.setProperty("--grey", c.toFixed(3)); }
-    bar.classList.toggle("is-top", y >= span - 0.5);
+    if (!scrollLinked) shade.style.opacity = c.toFixed(3);
+    bar.classList.toggle("is-solid", y >= span - bar.offsetHeight - 0.5);
     if ((c >= 0.999) !== covered) {
       covered = c >= 0.999;
       wake();
@@ -241,13 +275,13 @@
     tile.style.setProperty("--d", `${delay}ms`);
     tile.classList.add("rising", "in");
     // once it's settled, hovering it answers at once
-    setTimeout(() => { tile.classList.remove("rising"); tile.style.removeProperty("--d"); }, delay + 1800);
+    setTimeout(() => { tile.classList.remove("rising"); tile.style.removeProperty("--d"); }, delay + 2400);
   };
   const reveal = new IntersectionObserver((entries) => {
     entries.filter((e) => e.isIntersecting)
       .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left)
-      .forEach((e, i) => { develop(e.target, Math.min(i, 5) * 110); reveal.unobserve(e.target); });
-  }, { rootMargin: "0px 0px -8% 0px" });
+      .forEach((e, i) => { develop(e.target, Math.min(i, 5) * 120); reveal.unobserve(e.target); });
+  }, { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
 
   $$(".tile").forEach((tile) => {
     if (reduceMotion) tile.classList.add("in");
@@ -262,27 +296,42 @@
   });
 
   /* ======================================================================
-     CV, CONTACT AND FEATURED — they come up like a focus pull: the rules draw across and the type comes into focus,
-     top to bottom. Whatever arrives together is staggered in reading order
+     CV, CONTACT AND FEATURED — they come up as the parts of Painter.Studio do: a headline's words rise out of a mask,
+     one after another, sharpening as they come; smaller things lift into place; lists arrive a row at a time; the
+     portrait is uncovered from the foot; the rules draw across (styles.css)
      ====================================================================== */
-  const reveals = [
-    ...$$(".cv .sec-head, .contact .sec-head, .press .sec-head, .cv-block, .press-item").map((el) => [el, "rv-rule"]),
-    ...$$(".sec-title, .about, .mail, .press-title").map((el) => [el, "rv-wipe"]),
-    ...$$(".sec-head .label, .cv-block h3, .cv-list li, .links a, .portrait, .press-stand, .press-read").map((el) => [el, "rv"]),
-  ];
-  const arrive = new IntersectionObserver((entries) => {
-    entries.filter((e) => e.isIntersecting)
-      .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left)
-      .forEach((e, i) => {
-        const delay = Math.min(i, 14) * 55;
-        e.target.style.setProperty("--rv-delay", `${delay}ms`);
-        e.target.classList.add("in");
-        arrive.unobserve(e.target);
-        // once it has settled it's itself again: its own hover answers at once
-        setTimeout(() => { e.target.classList.remove("rv", "rv-wipe", "rv-rule", "in"); e.target.style.removeProperty("--rv-delay"); }, delay + 1700);
+  if (!reduceMotion) {
+    // a headline is set word by word, each word in its own mask
+    $$("[data-split]").forEach((el) => {
+      let i = 0;
+      const wrap = (node) => [...node.childNodes].forEach((n) => {
+        if (n.nodeType === 1) return wrap(n);
+        if (n.nodeType !== 3) return;
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) return frag.appendChild(document.createTextNode(part));
+          const w = document.createElement("span");
+          w.className = "w";
+          w.innerHTML = `<span style="--i:${i++}"></span>`;
+          w.firstChild.textContent = part;
+          frag.appendChild(w);
+        });
+        n.replaceWith(frag);
       });
-  }, { rootMargin: "0px 0px -8% 0px" });
-  if (!reduceMotion) reveals.forEach(([el, kind]) => { el.classList.add(kind); arrive.observe(el); });
+      wrap(el);
+      el.classList.add("split");
+    });
+    $$(".rv-stagger").forEach((el) => [...el.children].forEach((c, i) => c.style.setProperty("--i", Math.min(i, 16))));
+    $$(".sec-head, .cv-block, .press-item").forEach((el) => el.classList.add("rv-rule"));
+    $$(".cv-block h3, .press-stand, .press-read").forEach((el) => el.classList.add("rv"));
+    const arrive = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add("in");
+      arrive.unobserve(e.target);
+    }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    $$(".split, .rv, .rv-stagger, .rv-img, .rv-rule").forEach((el) => arrive.observe(el));
+  }
 
   /* ======================================================================
      THE FILM — a panel laid over the site. Each film has its own address (/vetala, a page of its own, so a link to it
@@ -355,7 +404,7 @@
     $("#proj-stills").innerHTML = p.stills.map((s, j) => j).filter((j) => p.video || j > 0)
       .map((j) => `<figure class="still">${pic(j, `${esc(p.title)} — still ${j + 1}`).replace("<img", `<img loading="${j < 3 ? "eager" : "lazy"}"`)}</figure>`).join("");
     $$("img", proj).forEach(settle);
-    $("#proj-pos").textContent = `${pad(i + 1)} / ${pad(list.length)}`;
+    $("#proj-pos").textContent = i < 0 ? "" : `${pad(i + 1)} / ${pad(list.length)}`;
     $("#proj-prev").href = `/${prev.slug}`;
     $("#proj-next").href = `/${next.slug}`;
     const follow = $("#proj-follow");

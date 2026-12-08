@@ -1,52 +1,42 @@
-/* Charlie Painter — Stills. One page: a screen of stills with his name, then the work, the CV, contact and the press.
-   The first screen is a scope screen in the dark playing stills from the best of the work, which film it is along the
-   top, the name beneath.
-   Everything else lives on one bar — the role, the narrative / commercial switch, the places to go — which waits along
-   the bottom of the first screen, rides up with the work and stays at the top as the header. Each film opens as a layer
-   over the site. Black, hairlines, one red light.
+/* Charlie Painter — Director of Photography. One page, a sibling of Painter.Studio: the first screen (the stills, his
+   name), then the selected works, the CV, contact and the press. Each film opens as a panel over the site.
 
-   Type: Libertinus Serif (Charlie's) sets the wordmark, edge to edge (any face in types.js can be tried with ?type=…), and
-   is the voice of the work — film titles, headings, the about line, the email; PT Sans Caption does the instrument labels
-   and the credits. */
+   The first screen is laid out as Charlie drew it: the film that's up at the top left, the places to go at the top
+   right, the stills in the middle at their own shapes, his name large over the foot of the picture, the narrative /
+   commercial switch under it.
+
+   Type, as on Painter.Studio: Helvetica Neue (Inter Tight where a device hasn't got it) for everything, set tight and
+   light at size; Inter Tight in small tracked capitals for the labels. Black, hairlines, one red light. Motion as on
+   Painter.Studio too: words rise out of a mask and sharpen, pictures are uncovered from the foot, lists arrive a row
+   at a time. */
 :root {
-  --bg: #050505;
-  --body: #0c0c0c;
-  --tile: #121212;            /* what a frame sits on before it loads */
-  --key: #171717;
-  --fg: #f1f0ec;
-  --mid: rgba(241, 240, 236, 0.72);
-  --dim: rgba(241, 240, 236, 0.52);   /* the faintest text — still 4.5:1 on black */
-  --line: rgba(241, 240, 236, 0.17);
-  --hair: rgba(241, 240, 236, 0.09);
+  --bg: #000;
+  --tile: #0c0c0c;            /* what a frame sits on before it loads */
+  --fg: #fff;
+  --mid: rgba(255, 255, 255, 0.72);
+  --dim: rgba(255, 255, 255, 0.55);    /* the faintest text — still 4.5:1 on black */
+  --line: rgba(255, 255, 255, 0.18);
+  --hair: rgba(255, 255, 255, 0.09);
   --rec: #f2231b;
-  --display: "Libertinus Serif", "Iowan Old Style", Georgia, serif;
-  --text: "PT Sans Caption", "PT Sans", "Helvetica Neue", Arial, sans-serif;
-  --mark-font: var(--display);   /* types.js sets these for the chosen face */
-  --mark-weight: 400;
-  --mark-small: 400;
-  --mark-stretch: 100%;
-  --mark-track: -.01em;
-  --mark-words: -.06em;
-  --mark-vary: normal;
-  --mark-vary-small: normal;
-  --mark-style: normal;
-  --pad: clamp(18px, 2.2vw, 36px);
-  --bar: 66px;                /* the bar: at the bottom of the first screen, then the header */
+  --font: "Helvetica Neue", "Inter Tight", Helvetica, Arial, sans-serif;
+  --ui: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --display: var(--font);
+  --text: var(--font);
+  --pad: clamp(16px, 2.2vw, 32px);
+  --bar: 56px;                /* the header */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --expo: cubic-bezier(0.16, 1, 0.3, 1);   /* things arriving: away at once, then a long settle */
-  --out: cubic-bezier(.23, 1, .32, 1);     /* whatever the visitor sets off: it goes at once and settles; hovers and colours too */
-  /* the switch's pill: a spring (bounce .12 over .4s), so it settles without riding into the ends of its track */
-  --spring: linear(0, 0.0505 5%, 0.1646 10%, 0.3024 15%, 0.4404 20%, 0.5659 25%, 0.6731 30%, 0.7607 35%, 0.8297 40%, 0.8825 45%,
-    0.9216 50%, 0.9498 55%, 0.9696 60%, 0.983 65%, 0.9918 70%, 0.9973 75%, 1.0004 80%, 1.0021 85%, 1.0028 90%, 1.003 95%, 1);
-  --section: clamp(80px, 10vw, 150px);     /* the gap before each part of the page after the work */
-  --screen-ratio: 2.39;       /* the first screen's screen: scope */
+  --inout: cubic-bezier(0.77, 0, 0.175, 1);   /* the big moves: a picture opening out or being uncovered */
+  --expo: cubic-bezier(0.16, 1, 0.3, 1);      /* things arriving: away at once, then a long settle */
+  --out: cubic-bezier(.23, 1, .32, 1);        /* whatever the visitor sets off: it goes at once and settles; hovers and colours too */
+  --spring: cubic-bezier(.3, 1.18, .5, 1);    /* the switch's pill: a little bounce, settling inside its track */
+  --section: clamp(88px, 11vw, 168px);        /* the gap before each part of the page after the work */
   color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: var(--bar); scrollbar-gutter: stable; }   /* the page doesn't shift when a film opens and its scrollbar goes */
-body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--text); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
-body.is-locked { overflow: hidden; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--text); font-size: 15px; line-height: 1.45; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; }
+body.is-locked, html.intro body { overflow: hidden; }
 img, video, iframe { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; letter-spacing: inherit; text-transform: inherit; }
@@ -56,203 +46,181 @@ i { font-style: normal; }
 [hidden] { display: none !important; }
 /* there for screen readers, not for the eye */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-::selection { background: var(--rec); color: #000; }
-:focus-visible { outline: 1px solid var(--rec); outline-offset: 2px; }
-/* the instrument parts: small tracked capitals */
-.label { font-family: var(--text); font-size: 12.5px; letter-spacing: .12em; line-height: 1.6; text-transform: uppercase; }
-.credit { font-family: var(--text); font-size: 15px; letter-spacing: .01em; line-height: 1.45; }
+::selection { background: #fff; color: #000; }
+:focus:not(:focus-visible) { outline: none; }
+:focus-visible { outline: 2px solid #8a8a8a; outline-offset: 2px; }
+/* the labels: small tracked capitals */
+.label { font-family: var(--ui); font-size: 11px; font-weight: 500; letter-spacing: .06em; line-height: 1.6; text-transform: uppercase; }
 
-/* a light, used only for something that is on */
-.rec { display: inline-block; flex: none; width: 5px; height: 5px; margin-right: 12px; border-radius: 50%; background: var(--rec); vertical-align: middle; transform: translateY(-0.12em); box-shadow: 0 0 7px rgba(242, 35, 27, .85); }
-
-/* THE FIRST SCREEN — pinned. The picture, as big as fits (a scope screen; on a phone a tall 4:5 frame), with a slim line
-   right above it, lined up with its edges: the film that's up on the left, a small dash for each film on the right.
-   Under it, his name, small, like the title card of an art-house film, in the middle of the space down to the bar
-   (main.js measures the line and the title, so the picture takes exactly what they leave). The stills dissolve one into
-   the next, each drifting in a little while it's up */
-.hero { position: sticky; top: 0; z-index: 0; display: flex; flex-direction: column; height: 100vh; height: 100svh; overflow: hidden; background: #000;
-  padding: 0 var(--pad) var(--bar); }
-/* (three rows: a set margin above, the picture with its line, and the title's space below, which takes whatever the
-   picture leaves, so the picture sits up near the top and the title in the middle of the space under it; that space is
-   never less than the title with --title-gap either side) */
-.stage { --gap: clamp(20px, 3.4svh, 40px); --title-gap: clamp(32px, 5svh, 60px); --line-gap: 10px; --band: calc(var(--title-h, 80px) + 2 * var(--title-gap));
-  flex: 1; min-height: 0; display: grid; grid-template-rows: var(--gap) auto minmax(var(--band), 1fr); justify-items: center; align-items: center;
-  container-type: size; }
-.frame { grid-row: 2; width: min(100cqw, (100cqh - var(--gap) - var(--ticker-h, 24px) - var(--line-gap) - var(--band)) * var(--screen-ratio)); }
-.hero-title { grid-row: 3; }
-/* the picture and the label under its corner are one link; the label comes up only while the pointer is on it */
-.screen-link { position: relative; display: block; width: 100%; }
-.screen { position: relative; display: block; width: 100%; aspect-ratio: var(--screen-ratio); overflow: hidden; background: var(--tile); }
-.view-film { position: absolute; top: 100%; right: 0; padding-top: 10px; font-size: 12px; color: var(--fg); white-space: nowrap; pointer-events: none;
-  opacity: 0; transform: translateY(6px); transition: opacity .25s var(--out), transform .35s var(--out); }
-.screen-link:focus-visible .view-film { opacity: 1; transform: none; }
-@media (hover: hover) and (pointer: fine) { .screen-link:hover .view-film { opacity: 1; transform: none; } }
-html.intro .screen-link .view-film { opacity: 0; transform: translateY(6px); }   /* not while the intro plays: it comes after everything else */
-.screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1s var(--ease); user-select: none; -webkit-user-drag: none; }
-/* the next still dissolves in over the last, which stays put underneath until it's covered */
-.screen img.is-on { z-index: 2; opacity: 1; }
-.screen img.was-on { z-index: 1; opacity: 1; transition: none; }
-.screen img.is-on, .screen img.was-on { animation: drift 3.8s linear both; }
-@keyframes drift { from { transform: scale(1); } to { transform: scale(1.045); } }
-/* the line above the picture: the film that's up on the left (its name fading over as the film changes), and on the
-   right a small dash for each film, hairlines; the one that's up stretches out and fills while its stills play, those
-   already shown stay half lit. The names on the dashes are for screen readers */
-.ticker { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: var(--line-gap); }
-.ticker-now { display: flex; align-items: center; gap: 10px; min-width: 0; height: 22px; font-size: 12px; white-space: nowrap; }
-.ticker-now .rec { margin-right: -2px; }
-.ticker-kind { color: var(--dim); }
-.ticker-list { display: flex; flex: none; margin: 0 -4px 0 0; }   /* (-4: the last dash's padding, so it ends on the picture's edge) */
-.tick { position: relative; display: grid; place-items: center; padding: 8px 4px; }   /* (a bigger target than the dash it draws) */
-.seg { position: relative; display: block; width: 10px; height: 1px; overflow: hidden; border-radius: 1px; background: rgba(241, 240, 236, .26);
-  transition: width .6s var(--ease), background-color .15s var(--out); }
-.tick[aria-current="true"] .seg { width: 36px; }
-.seg i { position: absolute; inset: 0; background: var(--fg); transform-origin: left; transform: scaleX(0); }   /* main.js fills it */
-.tick:not([aria-current="true"]) .seg i { opacity: .55; }
-.tick-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (hover: hover) and (pointer: fine) {
-  .tick:hover .seg { background: rgba(241, 240, 236, .5); }
-}
-/* as the page slides up over the screen, the screen goes dark: tied to the scroll itself where the browser can (no script,
-   no repainting), else main.js sets the opacity */
-.hero-shade { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: #000; opacity: 0; }
-@supports (animation-timeline: scroll()) {
-  .hero-shade { animation: shade linear both; animation-timeline: scroll(root block); animation-range: 0px calc(100svh - var(--bar)); }
-}
-@keyframes shade { to { opacity: .85; } }
-/* the wordmark, small, with what he does under it: a title card in the middle of the space below the picture; it stays
-   with the picture as the page slides over */
-.hero-title { display: grid; justify-items: center; gap: 10px; }
-.hero-role { color: var(--dim); font-size: 12px; }
-.hero-name { margin: 0; text-align: center; white-space: nowrap; color: #fff;
-  font-family: var(--mark-font); font-weight: var(--mark-weight); font-stretch: var(--mark-stretch); font-style: var(--mark-style); letter-spacing: var(--mark-track);
-  font-variation-settings: var(--mark-vary); font-size: clamp(32px, min(3vw, 5.2svh), 54px); line-height: 1; word-spacing: var(--mark-words); }
-html[data-mark-case="caps"] .hero-name { text-transform: uppercase; }
-.js .hero-name:not(.is-fit) { visibility: hidden; }
-.hero-name-in { display: inline-block; margin-right: calc(var(--mark-track) * -1); }   /* no tracking after the last letter, so it centres */
-.hero-name .w, .hero-name i { display: inline-block; }
-
-/* THE PAGE — slides up over the first screen; the bar at its top edge becomes the header. On the first screen the bar is
-   the screen's own black, its controls sitting in it like the ones under a camera's monitor; as the page comes up it
-   turns, with the scroll, to a smoked grey glass with a hairline under it, which the work then passes beneath (tied to
-   the scroll where the browser can, else main.js sets --grey) */
-.page { position: relative; z-index: 1; margin-top: calc(var(--bar) * -1); background: var(--bg); }
-.bar { --grey: 0; position: sticky; top: 0; z-index: 30; height: var(--bar); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; padding: 0 var(--pad);
-  background-color: color-mix(in srgb, rgba(26, 26, 26, .8) calc(var(--grey) * 100%), #000);
-  border-bottom: 1px solid color-mix(in srgb, var(--line) calc(var(--grey) * 100%), transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(1.2); backdrop-filter: blur(20px) saturate(1.2); }
-@supports (animation-timeline: scroll()) {
-  .bar { animation: grey linear both; animation-timeline: scroll(root block); animation-range: 0px calc(100svh - var(--bar)); }
-}
-@keyframes grey { from { background-color: #000; border-bottom-color: transparent; } to { background-color: rgba(26, 26, 26, .8); border-bottom-color: var(--line); } }
-.bar > .toggle { justify-self: start; }
-/* the small wordmark docks in the middle once the bar is the header (on the first screen the title card says it) */
-.mark { justify-self: center; white-space: nowrap; font-family: var(--mark-font); font-weight: var(--mark-small); font-stretch: var(--mark-stretch); font-style: var(--mark-style);
-  font-variation-settings: var(--mark-vary-small); font-size: clamp(22px, 1.7vw, 26px); letter-spacing: 0; line-height: 1.1;
-  opacity: 0; visibility: hidden; transform: translateY(4px); pointer-events: none; transition: opacity .45s var(--ease), transform .55s var(--ease), visibility .55s; }
-html[data-mark-case="caps"] .mark { font-size: 17px; letter-spacing: .06em; text-transform: uppercase; }
-.bar.is-top .mark { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
-.nav { justify-self: end; display: flex; gap: clamp(22px, 2.6vw, 44px); font-size: 13px; }
-.nav a { color: var(--mid); transition: color .15s var(--out); }
+/* THE HEADER — fixed along the top. Over the first screen it's nothing but the places to go, at the right; once the page
+   has come up under it, it takes a smoked ground and his name joins it at the left */
+.bar { position: fixed; inset: 0 0 auto 0; z-index: 40; height: var(--bar); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 var(--pad);
+  pointer-events: none; transition: opacity .8s var(--expo) .5s, transform .8s var(--expo) .5s, background-color .4s var(--out), box-shadow .4s var(--out); }
+.bar > * { pointer-events: auto; }
+.bar.is-solid { background-color: rgb(0 0 0 / .66); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2); box-shadow: 0 1px 0 var(--hair); }
+/* (his wordmark as on Painter.Studio: Helvetica Neue, regular, tight) */
+.mark { font-family: "Helvetica Neue", "Inter Tight", Arial, sans-serif; font-size: 19px; font-weight: 400; letter-spacing: -0.02em; line-height: 1; white-space: nowrap;
+  opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .45s var(--ease), transform .55s var(--ease), visibility .55s; }
+.bar.is-solid .mark { opacity: 1; visibility: visible; transform: none; }
+.nav { margin-left: auto; display: flex; align-items: center; }
+.nav a { display: inline-flex; align-items: center; height: 36px; color: var(--mid); transition: color .15s var(--out); }
+.nav a + a::before { content: "\00B7"; margin: 0 12px; color: var(--dim); }
 .nav a:hover, .nav a.is-on { color: var(--fg); }
+.nav .short { display: none; }
 
-/* THE SWITCH — narrative or commercial work: one toggle, a faint hairline track with the two halves in it, equal. The half
-   that's on is framed the way a viewfinder frames a shot (four corner marks, in the same soft hairline as the dashes under
-   the picture) and its red light is lit; switch, and the frame slides across and re-frames the other. A click on either
-   half flips it, like a switch; on hover the frame leans a little towards the other side, to say it slides */
-.toggle { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; background: rgba(241, 240, 236, .025);
-  box-shadow: inset 0 0 0 1px rgba(241, 240, 236, .12); }
-.thumb { position: absolute; top: 3px; bottom: 3px; left: 0; width: var(--tw, 0); transform: translateX(var(--tx, 0)); translate: 0 0; pointer-events: none;
-  transition: transform .4s var(--spring), width .4s var(--spring), translate .3s var(--out); }
+/* THE FIRST SCREEN — pinned; the page slides up over it */
+.hero { position: sticky; top: 0; z-index: 0; height: 100vh; height: 100svh; min-height: 440px; overflow: hidden; background: #000; }
+/* top left, level with the places to go: the film that's up (its number, its name, what it is; they change over with a
+   small lift) and, under it, a thin line for each film, which fills while its stills play. The names on the lines are
+   for screen readers */
+.hero-top { position: absolute; z-index: 3; top: 0; left: var(--pad); display: grid; justify-items: start; transition: opacity .8s var(--expo) .6s; }
+.reel-now { display: flex; align-items: center; gap: 14px; height: var(--bar); white-space: nowrap; }
+.reel-index { color: var(--dim); font-variant-numeric: tabular-nums; }
+.ticker-kind { color: var(--dim); }
+#ticker-title, .ticker-kind { display: inline-block; transition: opacity .25s, transform .35s var(--expo); }
+.reel-now.swap #ticker-title, .reel-now.swap .ticker-kind { opacity: 0; transform: translateY(4px); }
+.ticker-list { display: flex; gap: 4px; width: clamp(150px, 15vw, 230px); margin: -10px 0 0; }
+.ticker-list li { flex: 1; }
+.tick { position: relative; display: block; width: 100%; padding: 10px 0; }   /* (a bigger target than the line it draws) */
+.seg { position: relative; display: block; height: 2px; overflow: hidden; border-radius: 1px; background: var(--line); transition: background-color .15s var(--out); }
+.seg i { position: absolute; inset: 0; border-radius: 1px; background: #fff; transform-origin: left; transform: scaleX(0); }   /* main.js fills it */
+.tick-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .tick:hover .seg { background: rgb(255 255 255 / .45); } }
+@media (pointer: coarse) { .tick { padding: 18px 0; } .ticker-list { margin-top: -18px; } }
+/* the middle: the stills, each whole and at its own shape, hung from the top of the stage, as Charlie drew them: a tall
+   one runs down behind his name, a wide one ends part way down it, coming down as far as it must for the name to lie
+   over its foot (--pic-anchor: 0 is the top, .5 the middle; --pic-tuck: how much of the name's height lies over the
+   picture at the least; main.js seats each one). They don't move; one dissolves into the next. The stage is one link
+   to the film that's up; View film sits in the top corner of the picture itself (--pic-x and --pic-y, from main.js) */
+.stage { --pic-anchor: 0; --pic-tuck: .62; position: absolute; z-index: 1; top: calc(var(--bar) + 30px); bottom: calc(var(--pad) + 50px); left: calc(var(--pad) + 1.5vw); right: calc(var(--pad) + 1.5vw); }
+.screen-link { position: absolute; inset: 0; display: block; }
+.screen { position: absolute; inset: 0; display: block; transition: clip-path 1.25s var(--inout); }
+.screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 0; opacity: 0;
+  transition: opacity 1s var(--ease); user-select: none; -webkit-user-drag: none; }
+.screen img.is-on { opacity: 1; }
+.view-film { position: absolute; z-index: 2; top: 14px; left: 16px; pointer-events: none; white-space: nowrap; text-shadow: 0 1px 10px rgb(0 0 0 / .55);
+  transform: translate(var(--pic-x, 0px), var(--pic-y, 0px)); transition: transform .9s var(--expo), opacity .8s var(--expo) .6s; }
+/* bottom left, over the foot of the picture: his name, large (it rises out of its mask as the page opens), what he does,
+   and under them the switch */
+.hero-foot { position: absolute; z-index: 2; left: var(--pad); bottom: var(--pad); display: grid; justify-items: start; pointer-events: none; }
+.hero-foot > * { pointer-events: auto; }
+.hero-name { margin: 0 0 0 -.045em; overflow: hidden; line-height: .78; pointer-events: none;
+  font-family: "Helvetica Neue", "Inter Tight", Arial, sans-serif; font-size: clamp(54px, min(11.4vw, 21svh), 210px); font-weight: 500; letter-spacing: -0.048em; white-space: nowrap; }
+.hero-name span { display: inline-block; padding-bottom: .06em; transform: translateY(0); transition: transform 1.2s var(--expo) .35s; }
+.hero-role { margin-top: clamp(6px, .9vw, 12px); font-size: 13px; letter-spacing: -0.005em; pointer-events: none; transition: opacity .8s var(--expo) .6s; }
+.hero-foot .toggle { margin-top: 26px; transition: opacity .8s var(--expo) .6s; }
+/* as the page slides up over the first screen it dims and goes out of focus: tied to the scroll itself where the browser
+   can (no script, no repainting), else main.js sets the opacity */
+.hero-shade { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: rgb(0 0 0 / .6); opacity: 0;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+@supports (animation-timeline: scroll()) {
+  .hero-shade { animation: shade linear both; animation-timeline: scroll(root block); animation-range: 0px 100svh; }
+}
+@keyframes shade { to { opacity: 1; } }
+
+/* THE SWITCH — narrative or commercial work, the pill from Painter.Studio: a sunken track with one raised pill that
+   slides (with a little spring) to the half that's on, whose red light is lit. A click on either half flips it */
+.toggle { position: relative; display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; background: rgb(17 17 17 / .72);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.thumb { position: absolute; top: 4px; left: 0; height: 28px; width: var(--tw, 0); border-radius: 999px; background: #212121; box-shadow: 0 0 0 .5px #3c3c3c, 0 1px 2px 0 rgb(0 0 0 / .5);
+  transform: translateX(var(--tx, 0)); transition: transform .4s var(--spring), width .4s var(--spring); pointer-events: none; }
 .toggle:not(.is-set) .thumb { transition: none; }
-@media (hover: hover) and (pointer: fine) { .toggle:hover .thumb { translate: var(--lean, 0) 0; } }
-.opt { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 34px; padding: 0 16px; color: var(--dim); transition: color .15s var(--out); }
-.opt::before { content: ""; flex: none; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .35; transform: translateY(-0.08em); transition: background-color .15s var(--out), opacity .15s var(--out), box-shadow .15s var(--out); }
-.opt:hover { color: var(--fg); }
-.opt[aria-checked="true"] { color: var(--fg); }
-.opt[aria-checked="true"]::before { background: var(--rec); opacity: 1; box-shadow: 0 0 6px rgba(242, 35, 27, .8); }
-/* the corner marks: 7px arms of 1px hairline (the dashes' weight), at the dashes' soft tone rather than white, on a
-   breath of light */
-.thumb { --c: rgba(241, 240, 236, .38); --l: 7px; background-color: rgba(241, 240, 236, .035);
-  background-image: linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
-    linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c));
-  background-size: var(--l) 1px, 1px var(--l), var(--l) 1px, 1px var(--l), var(--l) 1px, 1px var(--l), var(--l) 1px, 1px var(--l);
-  background-position: left top, left top, right top, right top, left bottom, left bottom, right bottom, right bottom; background-repeat: no-repeat; }
+.opt { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 14px 0 12px; border-radius: 999px; color: #b4b4b4;
+  transition: color .15s var(--out), transform .15s var(--out); }
+.opt::before { content: ""; flex: none; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .3; transition: background-color .2s var(--out), opacity .2s var(--out), box-shadow .2s var(--out); }
+.opt:hover, .opt[aria-checked="true"] { color: #eee; }
+.opt:active { transform: scale(.97); }
+.opt[aria-checked="true"]::before { background: var(--rec); opacity: 1; box-shadow: 0 0 6px rgb(242 35 27 / .8); }
+@media (pointer: coarse) { .opt::after { content: ""; position: absolute; inset: -8px 0; } }
 
-/* THE WORK — the frames for whichever half is switched on, straight on from the bar */
-.work-switch { display: none; }
+/* THE PAGE — slides up over the first screen */
+.page { position: relative; z-index: 1; background: var(--bg); }
+
+/* SELECTED WORKS — the switch, then four films for whichever half is on, two by two with room between, each named
+   under its picture, always: its title and what it won (or who made it). Under the pointer a picture lifts a little
+   and View film comes up in its corner; click it and its film opens. As they're reached the pictures are uncovered
+   from the foot, settling back from a little close, and their names follow */
+.work { padding-top: clamp(18px, 2.4vw, 32px); }
+.work-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 var(--pad) clamp(18px, 2.2vw, 30px); }
+.work-head h2 { color: var(--fg); white-space: nowrap; }
+.work-head sup { margin-left: 6px; font-size: inherit; color: var(--dim); vertical-align: baseline; font-variant-numeric: tabular-nums; }
 .groups { display: grid; overflow-anchor: none; }
-
-/* FRAMES — each film's one best still; hover for its title and credit, click to open it. The hairlines are there from
-   the start; as you reach them the pictures develop in them, in reading order — out of a blur, settling from a little
-   close — and on phones the caption follows */
-.tile { position: relative; overflow: hidden; background: var(--tile); cursor: pointer; isolation: isolate; }
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
-.grid .tile { aspect-ratio: 2.2 / 1; }
-.grid:has(> .tile:last-child:nth-child(odd))::after { content: ""; background: var(--bg); }   /* an odd last row ends in black */
-.tile > img { width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; transition: transform 1.2s var(--ease); }
-.tile-cap { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: grid; gap: 6px; padding: 60px var(--pad) 20px; pointer-events: none;
-  background: linear-gradient(0deg, rgba(0, 0, 0, .72), rgba(0, 0, 0, 0)); transition: opacity .15s var(--out), transform .25s var(--out); }
-.tile-title { font-family: var(--display); font-size: clamp(26px, 2.3vw, 38px); line-height: 1.02; letter-spacing: -0.01em; color: #fff; }
-.tile-title a { pointer-events: auto; }
-.tile-credit { color: rgba(255, 255, 255, .8); }
-.js .tile:not(.in) > img { opacity: 0; filter: blur(6px); transform: scale(1.12); }   /* (blur kept small: these are big pictures) */
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(30px, 3.4vw, 52px) clamp(10px, 1.2vw, 18px); padding: 0 var(--pad); }
+.tile { cursor: pointer; }
+.tile-pic { position: relative; display: block; aspect-ratio: 2.2 / 1; overflow: hidden; background: var(--tile); }
+.tile-pic img { width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; transition: filter .2s var(--out); }
+.tile-view { position: absolute; top: 14px; left: 16px; text-shadow: 0 1px 10px rgb(0 0 0 / .55); opacity: 0; transform: translateY(4px); pointer-events: none;
+  transition: opacity .2s var(--out), transform .3s var(--out); }
+.tile-cap { display: grid; gap: 2px; padding-top: 14px; }
+.tile-title { color: var(--fg); }
+.tile-credit { font-size: 14px; color: var(--dim); }
+.js .tile:not(.in) .tile-pic img { clip-path: inset(100% 0 0 0); transform: scale(1.18); }
 .js .tile:not(.in) .tile-cap { opacity: 0; transform: translateY(10px); }
-.tile.rising > img { transition: opacity .9s var(--expo) var(--d, 0ms), filter 1.1s var(--expo) var(--d, 0ms), transform 1.6s var(--expo) var(--d, 0ms); }
-.tile.rising .tile-cap { transition: opacity .8s var(--expo) calc(var(--d, 0ms) + 180ms), transform 1s var(--expo) calc(var(--d, 0ms) + 180ms); }
+.tile.rising .tile-pic img { transition: clip-path 1.5s var(--inout) var(--d, 0ms), transform 2.2s var(--expo) var(--d, 0ms); }
+.tile.rising .tile-cap { transition: opacity 1s var(--expo) calc(var(--d, 0ms) + .7s), transform 1.2s var(--expo) calc(var(--d, 0ms) + .7s); }
 @media (hover: hover) and (pointer: fine) {
-  .grid .tile-cap { opacity: 0; transform: translateY(8px); }
-  .grid .tile:hover .tile-cap, .grid .tile:focus-within .tile-cap { opacity: 1; transform: none; }
-  .grid .tile.in:hover > img { transform: scale(1.025); }
+  .tile.in:hover .tile-pic img { filter: brightness(1.08); }
+  .tile.in:hover .tile-view, .tile:focus-within .tile-view { opacity: 1; transform: none; }
 }
 
-/* CV, CONTACT, FEATURED — the rest of the page: the plain list producers expect, how to reach him, the press */
+/* CV, CONTACT, FEATURED — the rest of the page: the plain list producers expect, how to reach him, the press. Each
+   starts with a rule, its name large and light, and a label at the right */
 .cv, .contact, .press { margin-top: var(--section); border-top: 1px solid var(--line); }
-.sec-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; height: 84px; padding: 0 var(--pad); border-bottom: 1px solid var(--line); color: var(--dim); }
-.sec-title { font-family: var(--display); font-size: clamp(32px, 3vw, 46px); line-height: 1; letter-spacing: -0.01em; color: var(--fg); }
+.sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding: clamp(22px, 2.6vw, 36px) var(--pad) clamp(20px, 2.4vw, 32px); border-bottom: 1px solid var(--line); color: var(--dim); }
+.sec-title { font-size: clamp(28px, 3.6vw, 58px); font-weight: 400; line-height: 1.04; letter-spacing: -0.04em; color: var(--fg); }
+.sec-head .label { flex: none; }
 /* the CV's heading names its columns, each over its own */
-.cv .sec-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 0; padding: 0; }
+.cv .sec-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 0; padding-left: 0; padding-right: 0; }
 .cv .sec-title { padding: 0 var(--pad); }
-.cv .sec-head .label { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; padding: 0 var(--pad) 0 calc(var(--pad) + 1px); }   /* (+1: the list's rule) */
+.cv .sec-head .label { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; padding: 0 var(--pad); }
 .cv .sec-head .label span { grid-column: 2; }
 .cv-block { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); border-bottom: 1px solid var(--line); }
-.cv-block h3 { padding: 28px var(--pad) 24px; color: var(--mid); }
-.cv-list { padding: 16px var(--pad) 20px; border-left: 1px solid var(--hair); }
-.cv-list li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: baseline; gap: 24px; padding: 6px 0; }
-.cv-t { font-family: var(--display); font-size: 21px; line-height: 1.2; }
-.cv-c { font-size: 15px; color: var(--mid); }
+.cv-block h3 { padding: 26px var(--pad) 24px; color: var(--dim); }
+.cv-list { padding: 8px var(--pad) 28px; }
+.cv-list li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: baseline; gap: 24px; padding: 13px 0 12px; border-bottom: 1px solid var(--hair); }
+.cv-list li:last-child { border-bottom: 0; }
+.cv-t { font-size: clamp(17px, 1.5vw, 22px); line-height: 1.2; letter-spacing: -0.02em; }
+.cv-c { font-size: 14px; color: var(--dim); }
 .awards li { grid-template-columns: 11ch minmax(0, 1.1fr) minmax(0, 1fr); }
 .awards .label { color: var(--dim); }
 /* who he is at the top; the address and the places to find him at the foot, level with the foot of the portrait */
-.contact-body { display: grid; grid-template-columns: minmax(0, 1fr) min(30vw, 420px); gap: 48px var(--pad); padding: 40px var(--pad) 0; }
+.contact-body { display: grid; grid-template-columns: minmax(0, 1fr) min(30vw, 420px); gap: 48px var(--pad); padding: clamp(32px, 4vw, 56px) var(--pad) 0; }
 .contact-text { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; }
-.about { max-width: 34ch; font-family: var(--display); font-size: clamp(28px, 2.6vw, 40px); line-height: 1.14; letter-spacing: -0.01em; text-wrap: pretty; }
-.mail { display: inline-block; font-family: var(--display); font-size: clamp(30px, 4vw, 60px); line-height: 1.05; letter-spacing: -0.015em; transition: color .15s var(--out); }
-.mail:hover { color: var(--rec); }
-.links { display: flex; gap: 10px; margin-top: 26px; color: var(--mid); }
-.links a { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line); border-radius: 50%; transition: color .15s var(--out), background-color .15s var(--out), border-color .15s var(--out); }
-.links svg { width: 18px; height: 18px; fill: currentColor; }
-.links a:hover { color: #050505; background: var(--fg); border-color: var(--fg); }
+.about { max-width: 21ch; font-size: clamp(28px, 3.6vw, 58px); font-weight: 400; line-height: 1.06; letter-spacing: -0.04em; text-wrap: balance; }
+.mail { display: inline-block; font-size: clamp(26px, 4.6vw, 72px); font-weight: 300; letter-spacing: -0.045em; line-height: 1; }
+.mail:hover { opacity: .55; }
+.links { display: flex; gap: 8px; margin-top: 28px; color: var(--mid); }
+.links a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #212121; box-shadow: 0 0 0 .5px #3c3c3c, 0 1px 2px 0 rgb(0 0 0 / .5); }
+.links svg { width: 17px; height: 17px; fill: currentColor; }
+.links a:hover { color: #000; background: #fff; }
 .portrait { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; background: var(--tile); }
 .portrait img { width: 100%; height: 100%; object-fit: cover; }
 /* the press, set like the CV: the piece's title large, what it's about beneath, where to read it */
-.press-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 32px; padding: 40px var(--pad) 48px; border-bottom: 1px solid var(--line); }
-.press-title { font-family: var(--display); font-size: clamp(34px, 4.4vw, 68px); line-height: 1.02; letter-spacing: -0.015em; text-wrap: balance; transition: color .15s var(--out); }
-.press-stand { grid-column: 1; max-width: 44ch; font-size: 17px; color: var(--mid); text-wrap: pretty; }
-.press-read { grid-column: 2; grid-row: 1; align-self: start; padding-top: .6em; color: var(--mid); transition: color .15s var(--out); }
-.press-item:hover .press-title { color: var(--rec); }
+.press-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 32px; padding: clamp(32px, 4vw, 56px) var(--pad) clamp(40px, 5vw, 64px); border-bottom: 1px solid var(--line); }
+.press-title { font-size: clamp(34px, 5.4vw, 84px); font-weight: 300; line-height: 1; letter-spacing: -0.045em; text-wrap: balance; transition: opacity .3s; }
+.press-stand { grid-column: 1; max-width: 46ch; font-size: 15px; color: var(--dim); text-wrap: pretty; }
+.press-read { grid-column: 2; grid-row: 1; align-self: start; padding-top: 1em; color: var(--mid); transition: color .15s var(--out); }
+.press-item:hover .press-title { opacity: .55; }
 .press-item:hover .press-read { color: var(--fg); }
-/* as CV and contact come up, the rules draw across and the type pulls into focus, top to bottom: rows rise out of a
-   blur; the big lines are uncovered from the top down */
-@property --wipe { syntax: "<percentage>"; inherits: false; initial-value: 130%; }
-.js .rv { opacity: 0; filter: blur(6px); transform: translateY(16px); transition: opacity .9s var(--ease), filter 1.1s var(--ease), transform 1.1s var(--ease); transition-delay: var(--rv-delay, 0ms); }
-.js .rv.in { opacity: 1; filter: none; transform: none; }
-.js .portrait.rv { filter: none; }   /* a large picture just fades and rises */
-.js .rv-wipe { --wipe: 0%; -webkit-mask-image: linear-gradient(180deg, #000 calc(var(--wipe) - 30%), transparent var(--wipe)); mask-image: linear-gradient(180deg, #000 calc(var(--wipe) - 30%), transparent var(--wipe));
-  filter: blur(6px); transition: --wipe 1.5s var(--ease), filter 1.3s var(--ease); transition-delay: var(--rv-delay, 0ms); }
-.js .rv-wipe.in { --wipe: 130%; filter: none; }
+
+/* REVEALS, as on Painter.Studio — as each part comes up: its headline's words rise out of a mask, turning a little and
+   sharpening from a soft blur, one after another; smaller things lift and sharpen; lists arrive a row at a time; a
+   picture is uncovered from the foot, settling back from a little close; the rules draw across */
+.js .split .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+.js .split .w > span { display: inline-block; transform: translateY(105%) rotate(3deg); transform-origin: left bottom; opacity: 0; filter: blur(8px);
+  transition: transform 1.3s var(--expo), opacity 1.1s var(--expo), filter 1.3s var(--expo); transition-delay: calc(var(--i) * 55ms); }
+.js .split.in .w > span { transform: none; opacity: 1; filter: blur(0); }
+.js .rv { opacity: 0; transform: translateY(18px); filter: blur(4px); transition: opacity 1.2s var(--expo) .25s, transform 1.4s var(--expo) .25s, filter 1.2s var(--expo) .25s; }
+.js .rv.in { opacity: 1; transform: none; filter: none; }
+.js .rv-stagger > * { opacity: 0; transform: translateY(18px); transition: opacity 1s var(--expo), transform 1.2s var(--expo), color .15s var(--out), background-color .15s var(--out);
+  transition-delay: calc(.2s + var(--i, 0) * 60ms), calc(.2s + var(--i, 0) * 60ms), 0s, 0s; }
+.js .rv-stagger.in > * { opacity: 1; transform: none; }
+.js .rv-img > img { clip-path: inset(100% 0 0 0); transform: scale(1.18); transition: clip-path 1.5s var(--inout), transform 2.2s var(--expo); }
+.js .rv-img.in > img { clip-path: inset(0 0 0 0); transform: scale(1); }
 .js .rv-rule { position: relative; border-bottom-color: transparent; }
-.js .rv-rule::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform 1.4s var(--ease); transition-delay: var(--rv-delay, 0ms); }
+.js .rv-rule::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform 1.4s var(--inout); }
 .js .rv-rule.in::after { transform: none; }
+
 /* THE LAST FRAME — one of his photographs, edge to edge, with the way back to the top along its foot */
 .closing { position: relative; margin: var(--section) 0 0; background: #000; }
 .closing img { width: 100%; height: min(100svh, 68vw); object-fit: cover; }
@@ -265,8 +233,8 @@ html[data-mark-case="caps"] .mark { font-size: 17px; letter-spacing: .06em; text
    panel is smoked glass, the way a panel comes up over the desktop. The film on black, its credits, every still.
    The layer scrolls as one, panel and all, so it moves like a page laid on the site, not a window inside one; its bar
    stays at the top, and in place of a scrollbar the line along the bar's foot fills as you go down the film, as the
-   segments do on the first screen. main.js brings it in and out. On phones it rises from the bottom as a sheet */
-.scrim { position: fixed; inset: 0; z-index: 45; background: rgba(5, 5, 5, .5); -webkit-backdrop-filter: blur(24px) saturate(1.1); backdrop-filter: blur(24px) saturate(1.1);
+   lines do on the first screen. main.js brings it in and out. On phones it rises from the bottom as a sheet */
+.scrim { position: fixed; inset: 0; z-index: 45; background: rgba(0, 0, 0, .5); -webkit-backdrop-filter: blur(24px) saturate(1.1); backdrop-filter: blur(24px) saturate(1.1);
   opacity: 0; pointer-events: none; }
 .scrim.is-on { opacity: 1; }
 /* (the gap above the panel is its margin, not the layer's padding, so its bar can stick right at the top) */
@@ -286,7 +254,7 @@ html[data-mark-case="caps"] .mark { font-size: 17px; letter-spacing: .06em; text
 }
 @keyframes progress { to { transform: scaleX(1); } }
 .proj-back { justify-self: start; transition: color .15s var(--out); }
-.proj-pos { color: var(--dim); }
+.proj-pos { color: var(--dim); font-variant-numeric: tabular-nums; }
 .proj-steps { justify-self: end; display: flex; gap: 28px; }
 .proj-steps a:hover, .proj-back:hover { color: var(--fg); }
 .proj-player { position: relative; display: grid; place-items: center; background: #000; height: min(62vh, 56.25cqw); border-bottom: 1px solid var(--line); }
@@ -303,12 +271,12 @@ html[data-mark-case="caps"] .mark { font-size: 17px; letter-spacing: .06em; text
 .proj-player img, .proj-stills img { opacity: 0; transition: opacity .6s var(--ease); }
 .proj-player img.is-in, .proj-stills img.is-in { opacity: 1; }
 .proj-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-bottom: 1px solid var(--line); }
-.proj-title { padding: 36px var(--pad); font-family: var(--display); font-size: clamp(40px, 5.2vw, 84px); line-height: .98; letter-spacing: -0.015em; text-wrap: balance; }
+.proj-title { padding: 34px var(--pad) 36px; font-size: clamp(38px, 5cqw, 78px); font-weight: 400; line-height: 1; letter-spacing: -0.045em; text-wrap: balance; }
 .proj-credits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: end; border-left: 1px solid var(--line); }
 .proj-credits > div { padding: 20px clamp(16px, 1.7vw, 26px); }
 .proj-credits > div + div { border-left: 1px solid var(--hair); }
 .proj-credits dt { color: var(--dim); }
-.proj-credits dd { margin-top: 8px; font-family: var(--text); font-size: 16px; line-height: 1.35; letter-spacing: .01em; text-transform: none; color: var(--fg); }
+.proj-credits dd { margin-top: 8px; font-family: var(--text); font-size: 15px; font-weight: 400; line-height: 1.35; letter-spacing: -0.01em; text-transform: none; color: var(--fg); }
 .proj-credits dd span { display: block; color: var(--mid); }   /* where an award was won, under it */
 /* the stills two by two, each in a dark frame (a shorter one sits in the middle of its row); an odd one out at the end
    runs the full width */
@@ -317,100 +285,69 @@ html[data-mark-case="caps"] .mark { font-size: 17px; letter-spacing: .06em; text
 .still { display: grid; align-items: center; margin: 0; background: #000; }
 .still:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .proj-stills img { width: 100%; height: auto; }
-.proj-follow { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 24px; padding: 32px var(--pad) 48px; font-family: var(--display); font-size: clamp(32px, 4vw, 60px); line-height: 1; }
+.proj-follow { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 24px; padding: 32px var(--pad) 48px; font-size: clamp(30px, 4cqw, 58px); font-weight: 300; line-height: 1; letter-spacing: -0.045em; }
 .proj-follow .label { color: var(--dim); }
-.proj-follow:hover .proj-follow-title { color: var(--rec); }
+.proj-follow-title { transition: opacity .3s; }
+.proj-follow:hover .proj-follow-title { opacity: .55; }
 
-/* THE INTRO — once per visit, slowly, like the opening of an art-house film. Black; his name fades up, then what he
-   does under it; a pause; then the picture opens out from the middle as two soft-edged dark halves draw apart to the
-   sides, coming up out of the dark as they go and growing a little to its size; then the film that's up and the bar
-   come in. The stills start once it's done (the first holds still until then). Transform and opacity only.
-   One 5s clock: black to 0.3s; the name 0.3–2s; Director of Photography 1.2–2.8s; the curtains part 2.9–4.8s while the
-   picture comes up (2.9–4.5s) and settles to its size (2.9–5.1s); the film that's up 4.2–5s; the bar 4.3–5s */
-.screen::before, .screen::after { content: ""; position: absolute; top: 0; bottom: 0; z-index: 4; width: calc(50% + 60px); display: none; pointer-events: none; }
-.screen::before { left: 0; background: linear-gradient(90deg, #000 calc(100% - 120px), transparent); }
-.screen::after { right: 0; background: linear-gradient(270deg, #000 calc(100% - 120px), transparent); }
-.intro .screen::before, .intro .screen::after { display: block; }
-.intro .screen::before { animation: curtain-left 1.9s cubic-bezier(.65, 0, .35, 1) 2.9s both; }
-.intro .screen::after { animation: curtain-right 1.9s cubic-bezier(.65, 0, .35, 1) 2.9s both; }
-@keyframes curtain-left { to { transform: translateX(-100%); } }
-@keyframes curtain-right { to { transform: translateX(100%); } }
-@keyframes appear { from { opacity: 0; } }
-@keyframes grow { from { transform: scale(.94); } }
-@keyframes rise-edge { from { transform: translateY(100%); } }
-.intro .hero-name { animation: appear 1.7s cubic-bezier(.4, 0, .2, 1) .3s both; }
-.intro .hero-role { animation: appear 1.6s cubic-bezier(.4, 0, .2, 1) 1.2s both; }
-.intro .screen { animation: appear 1.6s cubic-bezier(.4, 0, .2, 1) 2.9s both, grow 2.2s cubic-bezier(.22, 1, .36, 1) 2.9s both; }
-.intro .screen img { animation: none; }   /* the first still starts drifting when the stills start, not behind the curtains */
-.intro .ticker { animation: appear .8s var(--ease) 4.2s both; }
-.intro .bar { animation: rise-edge .7s var(--ease) 4.3s both; }
-/* on black until the screen has a still to open onto (main.js) */
-html.is-waiting :is(.screen, .hero-name, .hero-role, .ticker, .bar), html.is-waiting .screen::before, html.is-waiting .screen::after { animation-play-state: paused; }
+/* THE INTRO — once per visit, as on Painter.Studio. On black, a small frame flicks through the work while a count runs
+   up at the foot; then it opens out into the picture on the first screen (main.js gives the screen the frame's shape
+   and lets it go), his name rises out of its mask, and the rest of the first screen and the header come in */
+.loader { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; background: #000; }
+.intro .loader { display: grid; }
+.loader-frame { position: relative; width: clamp(180px, 22vw, 340px); aspect-ratio: 16 / 9; overflow: hidden; background: #0a0a0a; }
+.loader-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.loader-frame img.on { opacity: 1; }
+.loader-count { position: absolute; left: var(--pad); bottom: 22px; font-family: var(--ui); font-size: 11px; font-weight: 500; letter-spacing: .06em; font-variant-numeric: tabular-nums; color: var(--dim); }
+.intro .hero-name span { transform: translateY(105%); }
+.intro :is(.hero-top, .hero-role, .hero-foot .toggle, .view-film) { opacity: 0; }
+.intro .bar { opacity: 0; transform: translateY(-8px); }
 
 /* NARROWER */
 @media (max-width: 960px) {
   .cv-block { grid-template-columns: minmax(0, 1fr); }
-  .cv-list { border-left: 0; padding-top: 0; }
-  .cv .sec-head { display: flex; padding: 0 var(--pad); }
+  .cv-block h3 { padding-bottom: 6px; }
+  .cv-list { padding-top: 0; }
+  .cv .sec-head { display: flex; padding-left: var(--pad); padding-right: var(--pad); }
   .cv .sec-title, .cv .sec-head .label { display: block; padding: 0; }
   .proj-head { grid-template-columns: minmax(0, 1fr); }
   .proj-credits { border-left: 0; border-top: 1px solid var(--hair); }
 }
 
-/* PHONES — the bar has two rows: the role (then the name) with the places to go, and the switch. Along the top, just
-   the segments (tall enough to tap) and, under them, the film that's up */
+/* PHONES */
 @media (max-width: 760px) {
-  /* the bar is one slim row: the places to go (each a thumb's height), and once it's the header, the small name at the
-     left. The narrative / commercial switch sits at the top of the work instead */
-  :root { --bar: 56px; --screen-ratio: .8; }
-  .bar { grid-template-columns: minmax(0, 1fr) auto; container-type: inline-size; }
-  .bar .toggle { display: none; }
-  .mark { justify-self: start; font-size: 21px; }
-  /* the links: in the middle of the bar on the first screen; once it's the header and the name comes in on the left, they
-     slide over to the right (they're laid out on the right; on the first screen they're moved back to the middle: half
-     the room they leave, less the 10px they reach past the gutter) */
-  .nav { gap: 2px; margin-right: -10px; font-size: 13px; letter-spacing: .1em;
-    transform: translateX(calc((100% - 100cqw) / 2 - 10px)); transition: transform .55s var(--ease); }
-  .bar.is-top .nav { transform: none; }
-  .nav a { padding: 16px 10px; }
-  .work-switch { display: block; padding: 16px var(--pad) 0; text-align: center; }
-  .work-switch .toggle { display: inline-grid; }
-  .opt { height: 40px; }
-  /* the first screen: the picture edge to edge, as big as fits; title and film in close around it */
-  .hero { padding: env(safe-area-inset-top) 0 var(--bar); }
-  .stage { --gap: clamp(16px, 3svh, 28px); --title-gap: clamp(24px, 4svh, 40px); --line-gap: 0px; }
-  /* (where the picture runs edge to edge its line keeps the gutter; where the window is too short for that and the
-     picture is narrower, the line keeps to the picture's edges: only as much gutter as the black either side doesn't give) */
-  .ticker { padding: 0 max(0px, var(--pad) - (100vw - 100%) / 2); }
-  .ticker-now { height: 24px; font-size: 12.5px; }
-  .hero-role { font-size: 12.5px; }
-  /* (every film has a dash, too many to sit beside the name: here they run under it, the whole width, an equal segment
-     each, the one that's up filling; their padding is the gap down to the picture) */
-  .ticker { flex-wrap: wrap; gap: 0; }
-  .ticker-now { max-width: 100%; overflow: hidden; }
-  .ticker-kind { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .ticker-list { flex: 1 0 100%; margin: 0 -3px; }
-  .ticker-list li { flex: 1; }
-  .tick { width: 100%; padding: 12px 3px; }
-  .seg, .tick[aria-current="true"] .seg { width: 100%; }
-  /* the frames stand apart, each with its caption under it: the title in capitals, what it won (or who made it) beneath */
-  .grid { grid-template-columns: minmax(0, 1fr); gap: 36px; padding: var(--pad) var(--pad) 8px; background: none; border-bottom: 0; }
-  .grid::after { display: none; }
-  .grid .tile { overflow: visible; background: none; }
-  .grid .tile > img { height: auto; aspect-ratio: 1.6 / 1; background: var(--tile); }
-  .tile-cap { position: static; gap: 1px; padding: 14px 0 0; background: none; }
-  .tile-title { font-family: var(--text); font-size: 14px; line-height: 1.5; letter-spacing: .1em; text-transform: uppercase; color: var(--mid); }
-  .tile-credit { font-size: 16px; color: var(--fg); }
-  .cv-list li { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 8px 0; }
+  :root { --bar: 52px; }
+  .nav .long { display: none; }
+  .nav .short { display: inline; }
+  .nav a { height: 44px; }
+  .mark { font-size: 18px; }
+  /* the first screen: the film that's up and its lines under the header, the width of the screen; the stills in the
+     middle of what's left above his name (a wide picture on a tall screen has room to spare: better round it than all
+     above it); his name the width of the screen */
+  .hero-top { top: var(--bar); left: var(--pad); right: var(--pad); justify-items: stretch; }
+  .reel-now { height: 26px; }
+  .ticker-list { width: 100%; }
+  .stage { --pic-anchor: .5; --pic-tuck: 0; top: calc(var(--bar) + 62px); bottom: calc(var(--pad) + 62px + 14vw); left: 0; right: 0; }
+  .view-film { top: 10px; left: var(--pad); }
+  .hero-name { font-size: min(13.6vw, 16svh); }
+  .hero-role { margin-top: 8px; }
+  .hero-foot .toggle { margin-top: 18px; }
+  .opt { height: 32px; }
+  .thumb { height: 32px; }
+  /* the films one under another */
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .tile-pic { aspect-ratio: 1.9 / 1; }
+  .work-head h2 { text-align: right; }
+  .cv-list li { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 11px 0 10px; }
   .awards li { grid-template-columns: minmax(0, 1fr) auto; }
   .awards li .cv-t { grid-column: 1 / -1; order: -1; }
   .contact-body { grid-template-columns: minmax(0, 1fr); gap: 44px; padding-top: 28px; }
   .contact-text { gap: 36px; }
-  .mail { font-size: 7.2vw; }   /* the whole address, on one line */
-  .links { margin-top: 20px; }
-  .links a { width: 52px; height: 52px; }
+  .about { max-width: none; }
+  .mail { font-size: 7.4vw; letter-spacing: -0.04em; }   /* the whole address, on one line */
+  .links { margin-top: 22px; }
+  .links a { width: 48px; height: 48px; }
   .press-item { grid-template-columns: minmax(0, 1fr); padding: 32px var(--pad) 40px; }
-  .press-stand { font-size: 15.5px; }
   .press-read { grid-column: 1; grid-row: auto; padding-top: 6px; }
   .closing img { height: 118vw; }
   .scrim { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
@@ -419,6 +356,7 @@ html.is-waiting :is(.screen, .hero-name, .hero-role, .ticker, .bar), html.is-wai
   .proj-follow { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
   .sheet-bar { grid-template-columns: minmax(0, 1fr) auto; }
   .proj-pos { display: none; }
+  .proj-title { font-size: clamp(34px, 10cqw, 52px); }
   .proj-credits { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .proj-credits > div:nth-child(3) { border-left: 0; }
   .proj-stills { grid-template-columns: minmax(0, 1fr); }
@@ -429,7 +367,7 @@ html.is-waiting :is(.screen, .hero-name, .hero-role, .ticker, .bar), html.is-wai
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
-  .js .tile:not(.in) > img, .js .tile:not(.in) .tile-cap, .js .rv { opacity: 1; filter: none; transform: none; }
-  .js .rv-wipe { -webkit-mask-image: none; mask-image: none; filter: none; }
+  .js .tile:not(.in) .tile-pic img, .js .rv-img > img { clip-path: none; transform: none; }
+  .js .tile:not(.in) .tile-cap, .js .rv, .js .rv-stagger > *, .js .split .w > span { opacity: 1; filter: none; transform: none; }
   .js .rv-rule::after { transform: none; }
 }

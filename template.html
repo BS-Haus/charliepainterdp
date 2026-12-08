@@ -7,7 +7,7 @@
   <title>{{TITLE}}</title>
   <meta name="description" content="{{DESCRIPTION}}" />
   <link rel="canonical" href="{{URL}}" />
-  <meta name="theme-color" content="#050505" />
+  <meta name="theme-color" content="#000000" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Charlie Painter" />
   <meta property="og:url" content="{{URL}}" />
@@ -21,83 +21,73 @@
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />{{JSONLD}}
+  <!-- type as on Painter.Studio: Helvetica Neue where the device has it, Inter Tight where it doesn't (and for the small labels) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Libertinus+Serif&family=PT+Sans+Caption:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
-  <script src="/types.js"></script>
   <script>
     (function () {
       var html = document.documentElement;
       html.classList.add("js");
-      // (not when the visit starts on a film's own page: the film opens straight away)
-      try { if (!html.dataset.film && !sessionStorage.getItem("cp-intro") && !matchMedia("(prefers-reduced-motion: reduce)").matches) html.classList.add("intro", "is-waiting"); } catch (e) {}
-      setTimeout(function () { html.classList.remove("is-waiting"); }, 1500);   // main.js starts it sooner, once the reel has a picture
-      // the wordmark's face: types.js lists them; ?type=… tries another (see /explore.html)
-      var key = new URLSearchParams(location.search).get("type");
-      if (!window.MARKS[key]) key = window.MARK_DEFAULT;
-      var t = window.MARKS[key], st = html.style;
-      window.loadMark(key);
-      st.setProperty("--mark-font", t.stack);
-      st.setProperty("--mark-weight", t.weight);
-      st.setProperty("--mark-small", t.small);
-      st.setProperty("--mark-stretch", t.stretch || "100%");
-      st.setProperty("--mark-track", t.track || "0");
-      st.setProperty("--mark-words", t.words || "-.06em");
-      st.setProperty("--mark-vary", t.vary || "normal");
-      st.setProperty("--mark-vary-small", t.varySmall || t.vary || "normal");
-      st.setProperty("--mark-style", t.italic ? "italic" : "normal");
-      html.dataset.markCase = t.caps ? "caps" : "as-set";
+      // the intro plays once per visit (not when the visit starts on a film's own page: the film opens straight away)
+      try { if (!html.dataset.film && !sessionStorage.getItem("cp-intro") && !matchMedia("(prefers-reduced-motion: reduce)").matches) html.classList.add("intro"); } catch (e) {}
     })();
   </script>
 </head>
 <body>
-  <!-- THE FIRST SCREEN: a scope screen in the dark playing stills from the best of the work, three from each film. Right
-       above it, a slim line lined up with its edges: the film that's up on the left, a small dash for each film on the
-       right. Under it, in the middle of the space down to the bar, his name and what he does, like the title card of an
-       art-house film. Click the screen and that film opens (on the picture, View film comes up under its corner). Pinned;
-       the page slides up over it. (Every ↗ carries &#xFE0E;, which keeps it a plain arrow: phones otherwise draw it as an
-       emoji) -->
+  <!-- THE INTRO, as on Painter.Studio: a small frame in the dark flicks through the work while a count runs up, then
+       opens out into the picture on the first screen (main.js) -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-frame" id="loader-frame"></div>
+    <span class="loader-count" id="loader-count">00</span>
+  </div>
+
+  <!-- THE HEADER, fixed along the top: the places to go on the right, as in Charlie's layout; once the page has come up
+       over the first screen it takes a smoked ground and his name joins it on the left -->
+  <header class="bar" id="bar">
+    <a class="mark" href="#top" aria-label="Charlie Painter — back to the top">Charlie Painter</a>
+    <nav class="nav label" aria-label="Sections">
+      <a href="#work"><span class="long">Selected works</span><span class="short">Work</span></a>
+      <a href="#cv">CV</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <!-- THE FIRST SCREEN, laid out as Charlie drew it. Top left, the film that's up: its number, its name, what it is, and
+       a thin line for each film that fills while its stills play. In the middle, the stills from the work, three from
+       each film, each at its own shape, still, one dissolving into the next; View film sits in the picture's top
+       corner (click the picture and that film opens). Bottom left, over the foot of the picture, his name, large, and
+       what he does; under them the narrative / commercial switch. Pinned; the page slides up over it. (Every arrow
+       carries &#xFE0E;, which keeps it a plain arrow: phones otherwise draw it as an emoji) -->
   <section class="hero" id="top" aria-label="Selected stills">
-    <div class="stage">
-      <div class="frame">
-        <div class="ticker label" id="ticker">
-          <p class="ticker-now"><span class="rec" aria-hidden="true"></span><span id="ticker-title">{{FIRST_TITLE}}</span><span class="ticker-kind" id="ticker-kind">{{FIRST_KIND}}</span></p>
-          <ol class="ticker-list" aria-label="Films">{{TICKER}}</ol>
-        </div>
-        <a class="screen-link" id="screen" href="/{{FIRST_SLUG}}" aria-label="Open {{FIRST_TITLE}}">
-          <span class="screen">
-          {{SCREEN}}
-          </span>
-          <span class="view-film label" aria-hidden="true">View film ↗&#xFE0E;</span>
-        </a>
-      </div>
-      <div class="hero-title">
-        <h1 class="hero-name" id="hero-name" aria-label="Charlie Painter">{{NAME}}</h1>
-        <p class="hero-role label">Director of Photography</p>
-      </div>
+    <div class="hero-top">
+      <p class="reel-now label" id="ticker"><span class="reel-index" id="ticker-index">01</span><span id="ticker-title">{{FIRST_TITLE}}</span><span class="ticker-kind" id="ticker-kind">{{FIRST_KIND}}</span></p>
+      <ol class="ticker-list" aria-label="Films">{{TICKER}}</ol>
+    </div>
+    <div class="stage" id="stage">
+      <a class="screen-link" id="screen" href="/{{FIRST_SLUG}}" aria-label="Open {{FIRST_TITLE}}">
+        <span class="screen">
+        {{SCREEN}}
+        </span>
+      </a>
+      <span class="view-film label" aria-hidden="true">View film ↘&#xFE0E;</span>
+    </div>
+    <div class="hero-foot">
+      <h1 class="hero-name" id="hero-name" aria-label="Charlie Painter">{{NAME}}</h1>
+      <p class="hero-role">Director of Photography</p>
+      <div class="toggle label" id="toggle" role="radiogroup" aria-label="Work"><span class="thumb" aria-hidden="true"></span>{{TOGGLE}}</div>
     </div>
     <span class="hero-shade" aria-hidden="true"></span>
   </section>
 
   <main class="page">
-    <!-- THE BAR: the narrative / commercial switch on the left, the places to go on the right. It waits along the bottom
-         of the first screen, rides up with the work, and stays at the top as the header, where the small name docks in
-         the middle -->
-    <header class="bar" id="bar">
-      <div class="toggle label" id="toggle" role="radiogroup" aria-label="Work"><span class="thumb" aria-hidden="true"></span>{{TOGGLE}}</div>
-      <a class="mark" href="#top" aria-label="Charlie Painter — back to the top">Charlie Painter</a>
-      <nav class="nav label" aria-label="Sections">
-        <a href="#work">Work</a>
-        <a href="#cv">CV</a>
-        <a href="#contact">Contact</a>
-      </nav>
-    </header>
-
+    <!-- SELECTED WORKS: the switch again, then four films for whichever half is on, each named under its picture -->
     <section class="work" id="work" aria-labelledby="work-title">
-      <h2 class="sr-only" id="work-title">Work</h2>
-      <!-- on a phone the switch sits here, at the top of the work, rather than in the bar -->
-      <div class="work-switch"><div class="toggle label" role="radiogroup" aria-label="Work"><span class="thumb" aria-hidden="true"></span>{{TOGGLE}}</div></div>
+      <header class="work-head">
+        <div class="toggle label" role="radiogroup" aria-label="Work"><span class="thumb" aria-hidden="true"></span>{{TOGGLE}}</div>
+        <h2 class="label" id="work-title">Selected works <sup>{{WORK_COUNT}}</sup></h2>
+      </header>
       <div class="groups" id="groups">
 {{GROUPS}}
       </div>
@@ -105,11 +95,11 @@
 
     <!-- CV: the plain list producers expect -->
     <section class="cv" id="cv" aria-label="CV">
-      <header class="sec-head"><h2 class="sec-title">CV</h2><p class="label"><span>Director / Prod Co.</span></p></header>
+      <header class="sec-head"><h2 class="sec-title" data-split>CV</h2><p class="label rv"><span>Director / Prod Co.</span></p></header>
 {{CV}}
       <div class="cv-block">
         <h3 class="label">Awards</h3>
-        <ul class="cv-list awards">
+        <ul class="cv-list awards rv-stagger">
 {{AWARDS}}
         </ul>
       </div>
@@ -117,26 +107,26 @@
 
     <!-- CONTACT: who he is at the top; how to reach him at the foot, level with the foot of his portrait -->
     <section class="contact" id="contact" aria-label="Contact">
-      <header class="sec-head"><h2 class="sec-title">Contact</h2><p class="label">London, UK</p></header>
+      <header class="sec-head"><h2 class="sec-title" data-split>Contact</h2><p class="label rv">London, UK</p></header>
       <div class="contact-body">
         <div class="contact-text">
-          <p class="about">{{ABOUT}}</p>
+          <p class="about" data-split>{{ABOUT}}</p>
           <div class="reach">
-            <a class="mail" href="mailto:charlie@charliepainterdp.com">charlie@charliepainterdp.com</a>
-            <nav class="links" aria-label="Elsewhere">
+            <a class="mail rv" href="mailto:charlie@charliepainterdp.com">charlie@charliepainterdp.com</a>
+            <nav class="links rv-stagger" aria-label="Elsewhere">
               <a href="https://vimeo.com/charliepainterdp" target="_blank" rel="noopener" aria-label="Vimeo"><svg aria-hidden="true"><use href="/icons.svg#i-vimeo" /></svg></a>
               <a href="https://www.instagram.com/charliepainter_dp" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true"><use href="/icons.svg#i-instagram" /></svg></a>
               <a href="https://www.imdb.com/name/nm15809574/" target="_blank" rel="noopener" aria-label="IMDb"><svg aria-hidden="true"><use href="/icons.svg#i-imdb" /></svg></a>
             </nav>
           </div>
         </div>
-        <figure class="portrait"><img src="/media/portrait.jpg" alt="Charlie Painter at the camera" loading="lazy" decoding="async" /></figure>
+        <figure class="portrait rv-img"><img src="/media/portrait.jpg" alt="Charlie Painter at the camera" loading="lazy" decoding="async" /></figure>
       </div>
     </section>
 
-    <!-- FEATURED: the press, set like the CV -->
-    <section class="press" id="press" aria-label="Featured">
-      <header class="sec-head"><h2 class="sec-title">Featured</h2><p class="label">Press</p></header>
+    <!-- FEATURED IN BRITISH CINEMATOGRAPHER: the press, set like the CV -->
+    <section class="press" id="press" aria-label="Featured in British Cinematographer">
+      <header class="sec-head"><h2 class="sec-title" data-split>Featured in British Cinematographer</h2><p class="label rv">Press</p></header>
 {{PRESS}}
     </section>
 

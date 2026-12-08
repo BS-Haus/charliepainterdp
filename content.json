@@ -44,7 +44,8 @@
       "era": "contemporary",
       "slug": "vetala",
       "director": "Ajit Mann",
-      "production": "M & K"
+      "production": "M & K",
+      "accolade": "Best Cinematography – SSIFF"
     },
     {
       "title": "Operation Dynamo",
@@ -67,7 +68,8 @@
       "era": "period",
       "slug": "operationdynamo",
       "director": "George Rowlands",
-      "production": "CPC"
+      "production": "CPC",
+      "accolade": "Best Film – CSFF"
     },
     {
       "title": "Accomplice",
@@ -647,5 +649,19 @@
       "standfirst": "Charlie Painter runs through his approach to lensing Second World War film Operation Dynamo",
       "url": "https://britishcinematographer.co.uk/charlie-painter-operation-dynamo/"
     }
-  ]
+  ],
+  "featured": {
+    "narrative": [
+      "iffilm",
+      "operationdynamo",
+      "vetala",
+      "flush"
+    ],
+    "commercial": [
+      "66north",
+      "johnsmiths",
+      "aberfeldy",
+      "vision-pro"
+    ]
+  }
 }

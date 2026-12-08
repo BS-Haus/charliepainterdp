@@ -17,6 +17,10 @@ LABELS = {"narrative": "Narrative", "commercial": "Commercial"}
 KINDS = {"Short": "Short film", "Feature": "Feature film"}
 FILMS = {f["slug"]: f for g in ("narrative", "commercial") for f in content[g]}
 GROUP = {f["slug"]: g for g in ("narrative", "commercial") for f in content[g]}   # which half of the work a film is in
+# the four films shown for each half, in order (the rest are in the CV, and keep their own pages)
+FEATURED = {g: [FILMS[s] for s in content["featured"][g]] for g in ("narrative", "commercial")}
+PICKS = {s["slug"]: s["stills"] for s in content["showcase"]}   # the stills chosen for each film on the first screen
+REEL = [{"slug": f["slug"], "stills": PICKS[f["slug"]]} for g in ("narrative", "commercial") for f in FEATURED[g]]
 
 
 def title_of(f):
@@ -48,16 +52,17 @@ def projects():
 
 
 def film_tile(f, eager):
-    """A frame per film: its one best still, its title, and beneath it what it won, or failing that who made it."""
-    under = f.get("accolade") or credit_line(f) or f["kind"]
+    """A frame per film: its one best still, and under it, always there, its title and what it won (or failing that who
+    made it)."""
+    under = f.get("accolade") or credit_line(f) or KINDS.get(f["kind"], f["kind"])
     return f'''        <article class="tile" data-slug="{f["slug"]}">
-          <img src="/media/stills/{f["stills"][0]}.jpg" alt="" loading="{"eager" if eager else "lazy"}" decoding="async" draggable="false" />
-          <div class="tile-cap"><h3 class="tile-title"><a href="/{f["slug"]}">{esc(title_of(f))}</a></h3><p class="tile-credit credit">{esc(under)}</p></div>
+          <div class="tile-pic"><img src="/media/stills/{f["stills"][0]}.jpg" alt="" loading="{"eager" if eager else "lazy"}" decoding="async" draggable="false" /><span class="tile-view label" aria-hidden="true">View film ↘&#xFE0E;</span></div>
+          <div class="tile-cap"><h3 class="tile-title label"><a href="/{f["slug"]}">{esc(title_of(f))}</a></h3><p class="tile-credit">{esc(under)}</p></div>
         </article>'''
 
 
 def group_section(group, first):
-    films = content[group]
+    films = FEATURED[group]
     tiles = "\n".join(film_tile(f, first and i < 2) for i, f in enumerate(films))
     return f'''      <section class="group" data-group="{group}" aria-label="{LABELS[group]}"{"" if first else " hidden"}>
         <div class="grid">
@@ -70,13 +75,14 @@ def screen():
     """The first screen's stills, three from each of the best films, one after another; each knows its half of the work,
     so the switch can change the reel (narrative to start with)"""
     shots = []
-    for show in content["showcase"]:
+    for show in REEL:
         for s in show["stills"]:
             first = not shots
             on = ' class="is-on"' if first else ""
             # only the first loads with the page; main.js gives the rest their source as they're coming up
             src = f'src="/media/stills/{s}.jpg" loading="eager"' if first else f'data-src="/media/stills/{s}.jpg"'
-            shots.append(f'<img {src} alt="" data-slug="{show["slug"]}" data-group="{GROUP[show["slug"]]}" '
+            w, h = jpeg_size(s)   # each is shown at its own shape: main.js needs it to know where the picture's corner is
+            shots.append(f'<img {src} alt="" data-slug="{show["slug"]}" data-group="{GROUP[show["slug"]]}" data-ar="{w / h:.4f}" '
                          f'decoding="async" draggable="false"{on} />')
     return "\n        ".join(shots)
 
@@ -85,19 +91,19 @@ def ticker():
     """Which film you're looking at: a segment for each that fills while its stills play, its name beneath. Only the
     reel that's showing has its dashes out (narrative to start with)"""
     current = ' aria-current="true"'
-    start = GROUP[content["showcase"][0]["slug"]]
+    start = GROUP[REEL[0]["slug"]]
     return "".join(
         f'<li{"" if GROUP[show["slug"]] == start else " hidden"}><button class="tick" data-slug="{show["slug"]}" data-group="{GROUP[show["slug"]]}"{current if i == 0 else ""}>'
         f'<span class="seg"><i></i></span><span class="tick-name">{esc(FILMS[show["slug"]]["title"])}</span></button></li>'
-        for i, show in enumerate(content["showcase"])
+        for i, show in enumerate(REEL)
     )
 
 
 def press():
     return "\n".join(
         f'''      <a class="press-item" href="{esc(a["url"])}" target="_blank" rel="noopener">
-        <span class="press-title">{esc(a["title"])}</span>
-        <span class="press-stand credit">{esc(a["standfirst"])}</span>
+        <span class="press-title" data-split>{esc(a["title"])}</span>
+        <span class="press-stand">{esc(a["standfirst"])}</span>
         <span class="press-read label">Read in {esc(a["outlet"])} ↗&#xFE0E;</span>
       </a>'''
         for a in content["press"]
@@ -116,7 +122,7 @@ def cv():
     for key, label in (("feature", "Feature film"), ("short", "Short film"), ("commercial", "Commercial")):
         blocks.append(f'''      <div class="cv-block">
         <h3 class="label">{label}</h3>
-        <ul class="cv-list">
+        <ul class="cv-list rv-stagger">
 {cv_rows(content["cv"][key])}
         </ul>
       </div>''')
@@ -131,18 +137,18 @@ def awards():
 
 
 def name_mark(name="Charlie Painter"):
-    """The wordmark, letter by letter."""
-    words = ("".join(f"<i>{esc(c)}</i>" for c in word) for word in name.split(" "))
-    return '<span class="hero-name-in" aria-hidden="true">' + " ".join(f'<span class="w">{w}</span>' for w in words) + "</span>"
+    """The wordmark: his name, in one piece, so it can rise out of its mask."""
+    return f'<span aria-hidden="true">{esc(name)}</span>'
 
 
-first = FILMS[content["showcase"][0]["slug"]]
+first = FILMS[REEL[0]["slug"]]
 out = (ROOT / "template.html").read_text()
 out = out.replace("{{NAME}}", name_mark())
 out = out.replace("{{SCREEN}}", screen())
 out = out.replace("{{TICKER}}", ticker())
 out = out.replace("{{FIRST_SLUG}}", first["slug"]).replace("{{FIRST_TITLE}}", esc(first["title"]))
 out = out.replace("{{FIRST_KIND}}", esc(KINDS.get(first["kind"], first["kind"])))
+out = out.replace("{{WORK_COUNT}}", f"{len(FEATURED['narrative']):02d}")
 out = out.replace("{{GROUPS}}", group_section("narrative", True) + "\n" + group_section("commercial", False))
 # the switch on the bar: narrative or commercial work
 # (one Tab stop: the one that's on; the arrow keys move between them)
