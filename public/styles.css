@@ -87,12 +87,15 @@ i { font-style: normal; }
 .tick-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (hover: hover) and (pointer: fine) { .tick:hover .seg { background: rgb(255 255 255 / .45); } }
 @media (pointer: coarse) { .tick { padding: 18px 0; } .ticker-list { margin-top: -18px; } }
-/* the middle: the stills, each whole and at its own shape, hung from the top of the stage, as Charlie drew them: a tall
-   one runs down behind his name, a wide one ends part way down it, coming down as far as it must for the name to lie
-   over its foot (--pic-anchor: 0 is the top, .5 the middle; --pic-tuck: how much of the name's height lies over the
-   picture at the least; main.js seats each one). They don't move; one dissolves into the next. The stage is one link
-   to the film that's up; View film sits in the top corner of the picture itself (--pic-x and --pic-y, from main.js) */
-.stage { --pic-anchor: 0; --pic-tuck: .62; position: absolute; z-index: 1; top: calc(var(--bar) + 30px); bottom: calc(var(--pad) + 50px); left: calc(var(--pad) + 1.5vw); right: calc(var(--pad) + 1.5vw); }
+/* the middle: the stills, each whole and at its own shape, as big as fits between the top line and his name, hung from
+   the same left margin as everything else (a wide one reaches the right margin too, under the places to go). They
+   don't move; one dissolves into the next. main.js seats each (--pic-align and --pic-anchor: 0 is the left / the top,
+   .5 the middle). The stage is one link to the film that's up; View film sits in the top corner of the picture
+   itself (--pic-x and --pic-y, from main.js) */
+/* (his name's size is kept to what leaves a scope picture the whole width on an ordinary screen; --cg is the grid's gutter) */
+.hero { --name: clamp(54px, min(10.4vw, 16svh), 190px); --cg: clamp(10px, 1.2vw, 18px); }
+.stage { --pic-anchor: 0; --pic-align: 0; --pic-tuck: 0; position: absolute; z-index: 1; top: calc(var(--bar) + 30px); left: var(--pad); right: var(--pad);
+  bottom: calc(var(--pad) + var(--name) * .84 + clamp(16px, 2.4svh, 28px)); }
 .screen-link { position: absolute; inset: 0; display: block; }
 .screen { position: absolute; inset: 0; display: block; transition: clip-path 1.25s var(--inout); }
 .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 0; opacity: 0;
@@ -100,15 +103,39 @@ i { font-style: normal; }
 .screen img.is-on { opacity: 1; }
 .view-film { position: absolute; z-index: 2; top: 14px; left: 16px; pointer-events: none; white-space: nowrap; text-shadow: 0 1px 10px rgb(0 0 0 / .55);
   transform: translate(var(--pic-x, 0px), var(--pic-y, 0px)); transition: transform .9s var(--expo), opacity .8s var(--expo) .6s; }
-/* bottom left, over the foot of the picture: his name, large (it rises out of its mask as the page opens), what he does,
-   and under them the switch */
-.hero-foot { position: absolute; z-index: 2; left: var(--pad); bottom: var(--pad); display: grid; justify-items: start; pointer-events: none; }
+/* the foot, on twelve columns: his name, large, at the left (it rises out of its mask as the page opens); in the last
+   three columns, level with the name's foot, what he does and under it the switch */
+.hero-foot { position: absolute; z-index: 2; left: var(--pad); right: var(--pad); bottom: var(--pad); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--cg);
+  align-items: end; pointer-events: none; }
 .hero-foot > * { pointer-events: auto; }
-.hero-name { margin: 0 0 0 -.045em; overflow: hidden; line-height: .78; pointer-events: none;
-  font-family: "Helvetica Neue", "Inter Tight", Arial, sans-serif; font-size: clamp(54px, min(11.4vw, 21svh), 210px); font-weight: 500; letter-spacing: -0.048em; white-space: nowrap; }
+.hero-name { grid-column: 1 / -1; grid-row: 1; justify-self: start; margin: 0 0 0 -.045em; overflow: hidden; line-height: .78; pointer-events: none;
+  font-family: "Helvetica Neue", "Inter Tight", Arial, sans-serif; font-size: var(--name); font-weight: 500; letter-spacing: -0.048em; white-space: nowrap; }
 .hero-name span { display: inline-block; padding-bottom: .06em; transform: translateY(0); transition: transform 1.2s var(--expo) .35s; }
-.hero-role { margin-top: clamp(6px, .9vw, 12px); font-size: 13px; letter-spacing: -0.005em; pointer-events: none; transition: opacity .8s var(--expo) .6s; }
-.hero-foot .toggle { margin-top: 26px; transition: opacity .8s var(--expo) .6s; }
+.hero-details { grid-column: 10 / -1; grid-row: 1; display: grid; justify-items: start; gap: 14px; padding-bottom: calc(var(--name) * .075); transition: opacity .8s var(--expo) .6s; }
+.hd-row { display: flex; align-items: center; margin: 0; }
+.hd-key, .hd-based { display: none; }
+.hero-role { font-size: 13px; letter-spacing: -0.005em; }
+/* LAYOUTS TO COMPARE, on a wide window (the address chooses: ?hero=table, across or charlie) */
+@media (min-width: 761px) {
+  /* table: the details as a small table in the last three columns: what each is at the left, hairlines between */
+  html[data-hero="table"] .hero-details { grid-column: 10 / -1; justify-items: stretch; gap: 0; border-top: 1px solid var(--line); padding-bottom: calc(var(--name) * .075); }
+  html[data-hero="table"] .hd-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; min-height: 40px; border-bottom: 1px solid var(--line); }
+  html[data-hero="table"] .hd-key { display: block; color: var(--dim); }
+  html[data-hero="table"] .hd-row .toggle { justify-self: start; margin: 4px 0 4px -4px; }
+  html[data-hero="table"] .stage { bottom: calc(var(--pad) + max(var(--name) * .84, 128px) + clamp(16px, 2.4svh, 28px)); }
+  /* across: his name the full width of the screen (main.js fits it), what he does and the switch in a line under it */
+  html[data-hero="across"] .hero { --name: 15.5vw; }
+  html[data-hero="across"] .hero-foot { row-gap: 12px; }
+  html[data-hero="across"] .hero-details { grid-column: 1 / -1; grid-row: 2; display: flex; justify-content: space-between; align-items: center; padding: 0; }
+  html[data-hero="across"] .stage { bottom: calc(var(--pad) + var(--name) * .84 + 48px + clamp(16px, 2.4svh, 28px)); }
+  /* charlie: Charlie's own drawing: the picture in the middle, a little in from the margins; his name over its foot
+     at the bottom left, what he does and the switch stacked under it */
+  html[data-hero="charlie"] .hero { --name: clamp(54px, min(11.4vw, 21svh), 210px); }
+  html[data-hero="charlie"] .stage { --pic-align: .5; --pic-tuck: .62; left: calc(var(--pad) + 1.5vw); right: calc(var(--pad) + 1.5vw); bottom: calc(var(--pad) + 50px); }
+  html[data-hero="charlie"] .hero-foot { right: auto; grid-template-columns: auto; justify-items: start; }
+  html[data-hero="charlie"] .hero-name, html[data-hero="charlie"] .hero-details { grid-column: 1; grid-row: auto; }
+  html[data-hero="charlie"] .hero-details { gap: 26px; margin-top: clamp(6px, .9vw, 12px); padding: 0; }
+}
 /* as the page slides up over the first screen it dims and goes out of focus: tied to the scroll itself where the browser
    can (no script, no repainting), else main.js sets the opacity */
 .hero-shade { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: rgb(0 0 0 / .6); opacity: 0;
@@ -300,7 +327,7 @@ i { font-style: normal; }
 .loader-frame img.on { opacity: 1; }
 .loader-count { position: absolute; left: var(--pad); bottom: 22px; font-family: var(--ui); font-size: 11px; font-weight: 500; letter-spacing: .06em; font-variant-numeric: tabular-nums; color: var(--dim); }
 .intro .hero-name span { transform: translateY(105%); }
-.intro :is(.hero-top, .hero-role, .hero-foot .toggle, .view-film) { opacity: 0; }
+.intro :is(.hero-top, .hero-details, .view-film) { opacity: 0; }
 .intro .bar { opacity: 0; transform: translateY(-8px); }
 
 /* NARROWER */
@@ -320,24 +347,28 @@ i { font-style: normal; }
   .nav .long { display: none; }
   .nav .short { display: inline; }
   .nav a { height: 44px; }
-  .mark { font-size: 18px; }
-  /* the first screen: the film that's up and its lines under the header, the width of the screen; the stills in the
-     middle of what's left above his name (a wide picture on a tall screen has room to spare: better round it than all
-     above it); his name the width of the screen */
+  .nav a + a::before { margin: 0 8px; }   /* (so his name and the places to go fit the narrowest phones side by side) */
+  .mark { font-size: 17px; }
+  .bar { gap: 10px; }
+  /* the first screen: the film that's up and its lines under the header, the width of the screen; the picture, the
+     width of the screen, in the middle of what's left above his name (a wide picture on a tall screen has room to
+     spare: better round it than all above it); at the foot his name, then what he does and the switch */
   .hero-top { top: var(--bar); left: var(--pad); right: var(--pad); justify-items: stretch; }
   .reel-now { height: 26px; }
   .ticker-list { width: 100%; }
-  .stage { --pic-anchor: .5; --pic-tuck: 0; top: calc(var(--bar) + 62px); bottom: calc(var(--pad) + 62px + 14vw); left: 0; right: 0; }
+  .hero { --name: min(13.6vw, 16svh); }
+  .stage { --pic-anchor: .5; --pic-align: .5; top: calc(var(--bar) + 62px); bottom: calc(var(--pad) + var(--name) * .84 + 94px); left: 0; right: 0; }
   .view-film { top: 10px; left: var(--pad); }
-  .hero-name { font-size: min(13.6vw, 16svh); }
-  .hero-role { margin-top: 8px; }
-  .hero-foot .toggle { margin-top: 18px; }
+  .hero-foot { grid-template-columns: minmax(0, 1fr); }
+  .hero-name, .hero-details { grid-column: 1; grid-row: auto; }
+  .hero-details { gap: 16px; margin-top: 8px; padding: 0; }
   .opt { height: 32px; }
   .thumb { height: 32px; }
   /* the films one under another */
   .grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   .tile-pic { aspect-ratio: 1.9 / 1; }
-  .work-head h2 { text-align: right; }
+  /* (no room beside the switch for the heading on a phone: it's there for screen readers) */
+  .work-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .cv-list li { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 11px 0 10px; }
   .awards li { grid-template-columns: minmax(0, 1fr) auto; }
   .awards li .cv-t { grid-column: 1 / -1; order: -1; }

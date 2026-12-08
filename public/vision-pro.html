@@ -32,6 +32,9 @@
       html.classList.add("js");
       // the intro plays once per visit (not when the visit starts on a film's own page: the film opens straight away)
       try { if (!html.dataset.film && !sessionStorage.getItem("cp-intro") && !matchMedia("(prefers-reduced-motion: reduce)").matches) html.classList.add("intro"); } catch (e) {}
+      // (while we choose a layout for the first screen: ?hero=table, across or charlie shows another; see styles.css)
+      var hero = new URLSearchParams(location.search).get("hero");
+      if (hero === "table" || hero === "across" || hero === "charlie") html.dataset.hero = hero;
     })();
   </script>
 </head>
@@ -54,12 +57,13 @@
     </nav>
   </header>
 
-  <!-- THE FIRST SCREEN, laid out as Charlie drew it. Top left, the film that's up: its number, its name, what it is, and
-       a thin line for each film that fills while its stills play. In the middle, the stills from the work, three from
-       each film, each at its own shape, still, one dissolving into the next; View film sits in the picture's top
-       corner (click the picture and that film opens). Bottom left, over the foot of the picture, his name, large, and
-       what he does; under them the narrative / commercial switch. Pinned; the page slides up over it. (Every arrow
-       carries &#xFE0E;, which keeps it a plain arrow: phones otherwise draw it as an emoji) -->
+  <!-- THE FIRST SCREEN, on one grid. Top left, the film that's up: its number, its name, what it is, and a thin line
+       for each film that fills while its stills play; top right, the places to go. Under them the stills from the work,
+       three from each film, each at its own shape and as big as fits, hung from the left margin, still, one dissolving
+       into the next; View film sits in the picture's top corner (click the picture and that film opens). Under the
+       picture, his name, large, at the left, and in a column at the right what he does and the narrative / commercial
+       switch. Pinned; the page slides up over it. (Every arrow carries &#xFE0E;, which keeps it a plain arrow: phones
+       otherwise draw it as an emoji) -->
   <section class="hero" id="top" aria-label="Selected stills">
     <div class="hero-top">
       <p class="reel-now label" id="ticker"><span class="reel-index" id="ticker-index">01</span><span id="ticker-title">If</span><span class="ticker-kind" id="ticker-kind">Short film</span></p>
@@ -98,8 +102,11 @@
     </div>
     <div class="hero-foot">
       <h1 class="hero-name" id="hero-name" aria-label="Charlie Painter"><span aria-hidden="true">Charlie Painter</span></h1>
-      <p class="hero-role">Director of Photography</p>
-      <div class="toggle label" id="toggle" role="radiogroup" aria-label="Work"><span class="thumb" aria-hidden="true"></span><button class="opt" role="radio" aria-checked="true" data-group="narrative">Narrative</button><button class="opt" role="radio" aria-checked="false" tabindex="-1" data-group="commercial">Commercial</button></div>
+      <div class="hero-details">
+        <p class="hd-row"><span class="hd-key label" aria-hidden="true">Role</span><span class="hero-role">Director of Photography</span></p>
+        <p class="hd-row hd-based"><span class="hd-key label" aria-hidden="true">Based</span><span>London, UK</span></p>
+        <div class="hd-row"><span class="hd-key label" aria-hidden="true">Work</span><div class="toggle label" id="toggle" role="radiogroup" aria-label="Work"><span class="thumb" aria-hidden="true"></span><button class="opt" role="radio" aria-checked="true" data-group="narrative">Narrative</button><button class="opt" role="radio" aria-checked="false" tabindex="-1" data-group="commercial">Commercial</button></div></div>
+      </div>
     </div>
     <span class="hero-shade" aria-hidden="true"></span>
   </section>

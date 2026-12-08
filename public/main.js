@@ -32,28 +32,37 @@
      ====================================================================== */
   const SHOT = 2400;   // how long each still is up
   const allTicks = $$(".tick"), tickNow = $("#ticker"), tickIndex = $("#ticker-index"), tickTitle = $("#ticker-title"), tickKind = $("#ticker-kind");
-  // where a still's own shape puts its picture on the stage. It hangs from the top (--pic-anchor: 0; on a phone it sits
-  // in the middle, .5), but never so high that his name misses it: a wide picture comes down until the name lies over
-  // its foot (--pic-tuck: how much of the name's height). View film then sits in the top corner of the picture that's up
+  // where a still's own shape puts its picture on the stage: as big as fits, hung from the stage's left and top
+  // (--pic-align and --pic-anchor: 0 is the left / the top, .5 the middle, 1 the right / the foot). In Charlie's own
+  // layout, where his name lies over the picture, a wide one comes down until it does (--pic-tuck: how much of the
+  // name's height). View film then sits in the top corner of the picture that's up
   const stage = $("#stage"), heroName = $("#hero-name");
   const seat = (img) => {
     const cs = getComputedStyle(stage), w = stage.clientWidth, h = stage.clientHeight, a = parseFloat(img.dataset.ar) || 2.39;
-    const anchor = parseFloat(cs.getPropertyValue("--pic-anchor")) || 0, tuck = parseFloat(cs.getPropertyValue("--pic-tuck")) || 0;
-    const pw = Math.min(w, h * a), ph = pw / a;
+    const num = (name, or) => { const v = parseFloat(cs.getPropertyValue(name)); return Number.isFinite(v) ? v : or; };
+    const anchor = num("--pic-anchor", 0), align = num("--pic-align", 0.5), tuck = num("--pic-tuck", 0);
+    const pw = Math.min(w, h * a), ph = pw / a, x = (w - pw) * align;
     let y = (h - ph) * anchor;
     if (tuck) {
       const n = heroName.getBoundingClientRect(), s = stage.getBoundingClientRect();
       y = clamp(n.top - s.top + n.height * tuck - ph, y, h - ph);
     }
-    img.style.objectPosition = `50% ${y.toFixed(1)}px`;
-    return { x: (w - pw) / 2, y };
+    img.style.objectPosition = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
+    return { x, y };
+  };
+  // (one of the layouts we're choosing between sets his name the full width of the screen: fitted, as on Painter.Studio)
+  const fitName = () => {
+    hero.style.removeProperty("--name");
+    if (html.dataset.hero !== "across" || window.matchMedia("(max-width: 760px)").matches) return;
+    hero.style.setProperty("--name", "100px");
+    hero.style.setProperty("--name", `${((100 * heroName.parentElement.clientWidth * 0.992) / heroName.firstElementChild.getBoundingClientRect().width).toFixed(2)}px`);
   };
   const frameUp = (img) => {
     const { x, y } = seat(img);
     stage.style.setProperty("--pic-x", `${x.toFixed(1)}px`);
     stage.style.setProperty("--pic-y", `${y.toFixed(1)}px`);
   };
-  const seatAll = () => { allShots.forEach(seat); frameUp(cur); };
+  const seatAll = () => { fitName(); allShots.forEach(seat); frameUp(cur); };
   let reelGroup = shots[0].dataset.group, ticks, segs, runs;
   // the dashes for the reel that's showing, and each film's stills in it
   const cast = () => {
