@@ -21,6 +21,9 @@ GROUP = {f["slug"]: g for g in ("narrative", "commercial") for f in content[g]} 
 FEATURED = {g: [FILMS[s] for s in content["featured"][g]] for g in ("narrative", "commercial")}
 PICKS = {s["slug"]: s["stills"] for s in content["showcase"]}   # the stills chosen for each film on the first screen
 REEL = [{"slug": f["slug"], "stills": PICKS[f["slug"]]} for g in ("narrative", "commercial") for f in FEATURED[g]]
+# the first screen shows every still in one frame, cropped to fill it. A still taller than the frame loses its top and
+# foot evenly unless it's named here: how far down the still the crop sits (0 the top, 50 the middle, 100 the foot)
+FOCUS = content.get("focus", {})
 
 
 def title_of(f):
@@ -72,8 +75,8 @@ def group_section(group, first):
 
 
 def screen():
-    """The first screen's stills, three from each of the best films, one after another; each knows its half of the work,
-    so the switch can change the reel (narrative to start with)"""
+    """The first screen's stills, three from each of the best films, one after another, all in the one frame; each knows
+    its half of the work, so the switch can change the reel (narrative to start with)"""
     shots = []
     for show in REEL:
         for s in show["stills"]:
@@ -81,15 +84,15 @@ def screen():
             on = ' class="is-on"' if first else ""
             # only the first loads with the page; main.js gives the rest their source as they're coming up
             src = f'src="/media/stills/{s}.jpg" loading="eager"' if first else f'data-src="/media/stills/{s}.jpg"'
-            w, h = jpeg_size(s)   # each is shown at its own shape: main.js needs it to know where the picture's corner is
-            shots.append(f'<img {src} alt="" data-slug="{show["slug"]}" data-group="{GROUP[show["slug"]]}" data-ar="{w / h:.4f}" '
-                         f'decoding="async" draggable="false"{on} />')
-    return "\n        ".join(shots)
+            at = f' style="object-position: 50% {FOCUS[s]}%"' if s in FOCUS else ""
+            shots.append(f'<img {src} alt="" data-slug="{show["slug"]}" data-group="{GROUP[show["slug"]]}" '
+                         f'decoding="async" draggable="false"{on}{at} />')
+    return "\n          ".join(shots)
 
 
 def ticker():
-    """Which film you're looking at: a segment for each that fills while its stills play, its name beneath. Only the
-    reel that's showing has its dashes out (narrative to start with)"""
+    """Which film you're looking at: a segment for each that fills while its stills play (its name is there for screen
+    readers). Only the reel that's showing has its dashes out (narrative to start with)"""
     current = ' aria-current="true"'
     start = GROUP[REEL[0]["slug"]]
     return "".join(

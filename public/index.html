@@ -33,8 +33,6 @@
       html.classList.add("js");
       // the intro plays once per visit (not when the visit starts on a film's own page: the film opens straight away)
       try { if (!html.dataset.film && !sessionStorage.getItem("cp-intro") && !matchMedia("(prefers-reduced-motion: reduce)").matches) html.classList.add("intro"); } catch (e) {}
-      // (?hero=charlie lays the first screen out as Charlie first drew it, to set beside the one we chose; see styles.css)
-      if (new URLSearchParams(location.search).get("hero") === "charlie") html.dataset.hero = "charlie";
     })();
   </script>
 </head>
@@ -46,10 +44,16 @@
     <span class="loader-count" id="loader-count">00</span>
   </div>
 
-  <!-- THE HEADER, fixed along the top: the places to go on the right, as in Charlie's layout; once the page has come up
-       over the first screen it takes a smoked ground and his name joins it on the left -->
+  <!-- THE HEADER, fixed along the top. On the first screen it's only the places to go, at the right: his name stands
+       large at the foot of that screen, and the narrative / commercial switch in the details beside it. Scroll, and
+       the page pushes them up: the name shrinks into the header's left and the switch settles in its middle, where it
+       stays for the selected works and then goes. Both belong to the header the whole time: main.js lays them over
+       their places on the first screen and the scroll carries them home (styles.css). The large name here is for the
+       eye (the page's heading is on the first screen); the small one is the link it becomes -->
   <header class="bar" id="bar">
-    <a class="mark" href="#top" aria-label="Charlie Painter — back to the top">Charlie Painter</a>
+    <p class="name" id="name" aria-hidden="true"><span>Charlie Painter</span></p>
+    <a class="mark" href="#top" aria-label="Charlie Painter — back to the top"><span>Charlie Painter</span></a>
+    <div class="toggle label" id="toggle" role="radiogroup" aria-label="Work"><span class="thumb" aria-hidden="true"></span><button class="opt" role="radio" aria-checked="true" data-group="narrative">Narrative</button><button class="opt" role="radio" aria-checked="false" tabindex="-1" data-group="commercial">Commercial</button></div>
     <nav class="nav label" aria-label="Sections">
       <a href="#work"><span class="long">Selected works</span><span class="short">Work</span></a>
       <a href="#cv">CV</a>
@@ -57,65 +61,72 @@
     </nav>
   </header>
 
-  <!-- THE FIRST SCREEN, on one grid. Top left, the film that's up: its number, its name, what it is, and a thin line
-       for each film that fills while its stills play; top right, the places to go. Under them the stills from the work,
-       three from each film, each at its own shape and as big as fits, hung from the left margin, still, one dissolving
-       into the next; View film sits in the picture's top corner (click the picture and that film opens). Under the
+  <!-- THE FIRST SCREEN, on one grid. Top left, on one line level with the places to go: the number of the film that's
+       up, a thin line for each film that fills while its stills play, then its name and what it is. Under that the
+       stills from the work, three from each film, all in the one frame from margin to margin, still, one dissolving
+       into the next; View film sits in the frame's top corner (click the picture and that film opens). Under the
        picture, his name, large, at the left, and at the right a small table of details: what he does, where he's
-       based, and the narrative / commercial switch. Pinned; the page slides up over it. (Every arrow carries &#xFE0E;, which keeps it a plain arrow: phones
-       otherwise draw it as an emoji) -->
-  <section class="hero" id="top" aria-label="Selected stills">
+       based, and the narrative / commercial switch. (The name and the switch seen there are the header's, laid over
+       these: these keep their places, and are what shows before the script has run.) Pinned; the page slides up over
+       it. (Every arrow carries &#xFE0E;, which keeps it a plain arrow: phones otherwise draw it as an emoji.) (It
+       isn't given the name "top" that the links back up use: a pinned thing is always "in view", so a link to it goes
+       nowhere; with nothing of that name, #top is the top of the page) -->
+  <section class="hero" aria-label="Selected stills">
     <div class="hero-top">
-      <p class="reel-now label" id="ticker"><span class="reel-index" id="ticker-index">01</span><span id="ticker-title">If</span><span class="ticker-kind" id="ticker-kind">Short film</span></p>
-      <ol class="ticker-list" aria-label="Films"><li><button class="tick" data-slug="iffilm" data-group="narrative" aria-current="true"><span class="seg"><i></i></span><span class="tick-name">If</span></button></li><li><button class="tick" data-slug="operationdynamo" data-group="narrative"><span class="seg"><i></i></span><span class="tick-name">Operation Dynamo</span></button></li><li><button class="tick" data-slug="vetala" data-group="narrative"><span class="seg"><i></i></span><span class="tick-name">Vetala</span></button></li><li><button class="tick" data-slug="flush" data-group="narrative"><span class="seg"><i></i></span><span class="tick-name">Flush!</span></button></li><li hidden><button class="tick" data-slug="66north" data-group="commercial"><span class="seg"><i></i></span><span class="tick-name">66°North</span></button></li><li hidden><button class="tick" data-slug="johnsmiths" data-group="commercial"><span class="seg"><i></i></span><span class="tick-name">John Smith’s</span></button></li><li hidden><button class="tick" data-slug="aberfeldy" data-group="commercial"><span class="seg"><i></i></span><span class="tick-name">Aberfeldy</span></button></li><li hidden><button class="tick" data-slug="vision-pro" data-group="commercial"><span class="seg"><i></i></span><span class="tick-name">Vision Pro</span></button></li></ol>
+      <div class="reel-now label" id="ticker">
+        <span class="reel-index" id="ticker-index">01</span>
+        <ol class="ticker-list" aria-label="Films"><li><button class="tick" data-slug="iffilm" data-group="narrative" aria-current="true"><span class="seg"><i></i></span><span class="tick-name">If</span></button></li><li><button class="tick" data-slug="operationdynamo" data-group="narrative"><span class="seg"><i></i></span><span class="tick-name">Operation Dynamo</span></button></li><li><button class="tick" data-slug="vetala" data-group="narrative"><span class="seg"><i></i></span><span class="tick-name">Vetala</span></button></li><li><button class="tick" data-slug="flush" data-group="narrative"><span class="seg"><i></i></span><span class="tick-name">Flush!</span></button></li><li hidden><button class="tick" data-slug="66north" data-group="commercial"><span class="seg"><i></i></span><span class="tick-name">66°North</span></button></li><li hidden><button class="tick" data-slug="johnsmiths" data-group="commercial"><span class="seg"><i></i></span><span class="tick-name">John Smith’s</span></button></li><li hidden><button class="tick" data-slug="aberfeldy" data-group="commercial"><span class="seg"><i></i></span><span class="tick-name">Aberfeldy</span></button></li><li hidden><button class="tick" data-slug="vision-pro" data-group="commercial"><span class="seg"><i></i></span><span class="tick-name">Vision Pro</span></button></li></ol>
+        <span class="reel-title" id="ticker-title">If</span>
+        <span class="ticker-kind" id="ticker-kind">Short film</span>
+      </div>
     </div>
     <div class="stage" id="stage">
       <a class="screen-link" id="screen" href="/iffilm" aria-label="Open If">
         <span class="screen">
-        <img src="/media/stills/iffilm-4.jpg" loading="eager" alt="" data-slug="iffilm" data-group="narrative" data-ar="2.3460" decoding="async" draggable="false" class="is-on" />
-        <img data-src="/media/stills/iffilm-3.jpg" alt="" data-slug="iffilm" data-group="narrative" data-ar="2.3460" decoding="async" draggable="false" />
-        <img data-src="/media/stills/iffilm-5.jpg" alt="" data-slug="iffilm" data-group="narrative" data-ar="2.3460" decoding="async" draggable="false" />
-        <img data-src="/media/stills/operationdynamo-1.jpg" alt="" data-slug="operationdynamo" data-group="narrative" data-ar="1.8957" decoding="async" draggable="false" />
-        <img data-src="/media/stills/operationdynamo-5.jpg" alt="" data-slug="operationdynamo" data-group="narrative" data-ar="1.8957" decoding="async" draggable="false" />
-        <img data-src="/media/stills/operationdynamo-2.jpg" alt="" data-slug="operationdynamo" data-group="narrative" data-ar="1.8957" decoding="async" draggable="false" />
-        <img data-src="/media/stills/vetala-9.jpg" alt="" data-slug="vetala" data-group="narrative" data-ar="2.4024" decoding="async" draggable="false" />
-        <img data-src="/media/stills/vetala-3.jpg" alt="" data-slug="vetala" data-group="narrative" data-ar="2.4024" decoding="async" draggable="false" />
-        <img data-src="/media/stills/vetala-4.jpg" alt="" data-slug="vetala" data-group="narrative" data-ar="2.4024" decoding="async" draggable="false" />
-        <img data-src="/media/stills/flush-5.jpg" alt="" data-slug="flush" data-group="narrative" data-ar="2.3669" decoding="async" draggable="false" />
-        <img data-src="/media/stills/flush-2.jpg" alt="" data-slug="flush" data-group="narrative" data-ar="2.3669" decoding="async" draggable="false" />
-        <img data-src="/media/stills/flush-1.jpg" alt="" data-slug="flush" data-group="narrative" data-ar="2.3669" decoding="async" draggable="false" />
-        <img data-src="/media/stills/66north-2.jpg" alt="" data-slug="66north" data-group="commercial" data-ar="2.0000" decoding="async" draggable="false" />
-        <img data-src="/media/stills/66north-r2.jpg" alt="" data-slug="66north" data-group="commercial" data-ar="2.3121" decoding="async" draggable="false" />
-        <img data-src="/media/stills/66north-r1.jpg" alt="" data-slug="66north" data-group="commercial" data-ar="2.3121" decoding="async" draggable="false" />
-        <img data-src="/media/stills/johnsmiths-1.jpg" alt="" data-slug="johnsmiths" data-group="commercial" data-ar="1.7131" decoding="async" draggable="false" />
-        <img data-src="/media/stills/johnsmiths-r2.jpg" alt="" data-slug="johnsmiths" data-group="commercial" data-ar="1.4950" decoding="async" draggable="false" />
-        <img data-src="/media/stills/johnsmiths-r3.jpg" alt="" data-slug="johnsmiths" data-group="commercial" data-ar="1.4950" decoding="async" draggable="false" />
-        <img data-src="/media/stills/aberfeldy-2.jpg" alt="" data-slug="aberfeldy" data-group="commercial" data-ar="1.8957" decoding="async" draggable="false" />
-        <img data-src="/media/stills/aberfeldy-r2.jpg" alt="" data-slug="aberfeldy" data-group="commercial" data-ar="2.0000" decoding="async" draggable="false" />
-        <img data-src="/media/stills/aberfeldy-r4.jpg" alt="" data-slug="aberfeldy" data-group="commercial" data-ar="2.0000" decoding="async" draggable="false" />
-        <img data-src="/media/stills/vision-pro-2.jpg" alt="" data-slug="vision-pro" data-group="commercial" data-ar="2.3529" decoding="async" draggable="false" />
-        <img data-src="/media/stills/vision-pro-3.jpg" alt="" data-slug="vision-pro" data-group="commercial" data-ar="2.3810" decoding="async" draggable="false" />
-        <img data-src="/media/stills/vision-pro-4.jpg" alt="" data-slug="vision-pro" data-group="commercial" data-ar="2.3529" decoding="async" draggable="false" />
+          <img src="/media/stills/iffilm-4.jpg" loading="eager" alt="" data-slug="iffilm" data-group="narrative" decoding="async" draggable="false" class="is-on" />
+          <img data-src="/media/stills/iffilm-3.jpg" alt="" data-slug="iffilm" data-group="narrative" decoding="async" draggable="false" />
+          <img data-src="/media/stills/iffilm-5.jpg" alt="" data-slug="iffilm" data-group="narrative" decoding="async" draggable="false" />
+          <img data-src="/media/stills/operationdynamo-1.jpg" alt="" data-slug="operationdynamo" data-group="narrative" decoding="async" draggable="false" style="object-position: 50% 25%" />
+          <img data-src="/media/stills/operationdynamo-5.jpg" alt="" data-slug="operationdynamo" data-group="narrative" decoding="async" draggable="false" style="object-position: 50% 45%" />
+          <img data-src="/media/stills/operationdynamo-2.jpg" alt="" data-slug="operationdynamo" data-group="narrative" decoding="async" draggable="false" style="object-position: 50% 30%" />
+          <img data-src="/media/stills/vetala-9.jpg" alt="" data-slug="vetala" data-group="narrative" decoding="async" draggable="false" />
+          <img data-src="/media/stills/vetala-3.jpg" alt="" data-slug="vetala" data-group="narrative" decoding="async" draggable="false" />
+          <img data-src="/media/stills/vetala-4.jpg" alt="" data-slug="vetala" data-group="narrative" decoding="async" draggable="false" />
+          <img data-src="/media/stills/flush-5.jpg" alt="" data-slug="flush" data-group="narrative" decoding="async" draggable="false" />
+          <img data-src="/media/stills/flush-2.jpg" alt="" data-slug="flush" data-group="narrative" decoding="async" draggable="false" />
+          <img data-src="/media/stills/flush-1.jpg" alt="" data-slug="flush" data-group="narrative" decoding="async" draggable="false" />
+          <img data-src="/media/stills/66north-2.jpg" alt="" data-slug="66north" data-group="commercial" decoding="async" draggable="false" style="object-position: 50% 30%" />
+          <img data-src="/media/stills/66north-r2.jpg" alt="" data-slug="66north" data-group="commercial" decoding="async" draggable="false" />
+          <img data-src="/media/stills/66north-r1.jpg" alt="" data-slug="66north" data-group="commercial" decoding="async" draggable="false" />
+          <img data-src="/media/stills/johnsmiths-1.jpg" alt="" data-slug="johnsmiths" data-group="commercial" decoding="async" draggable="false" style="object-position: 50% 40%" />
+          <img data-src="/media/stills/johnsmiths-r2.jpg" alt="" data-slug="johnsmiths" data-group="commercial" decoding="async" draggable="false" style="object-position: 50% 25%" />
+          <img data-src="/media/stills/johnsmiths-r3.jpg" alt="" data-slug="johnsmiths" data-group="commercial" decoding="async" draggable="false" style="object-position: 50% 30%" />
+          <img data-src="/media/stills/aberfeldy-2.jpg" alt="" data-slug="aberfeldy" data-group="commercial" decoding="async" draggable="false" />
+          <img data-src="/media/stills/aberfeldy-r2.jpg" alt="" data-slug="aberfeldy" data-group="commercial" decoding="async" draggable="false" style="object-position: 50% 30%" />
+          <img data-src="/media/stills/aberfeldy-r4.jpg" alt="" data-slug="aberfeldy" data-group="commercial" decoding="async" draggable="false" style="object-position: 50% 55%" />
+          <img data-src="/media/stills/vision-pro-2.jpg" alt="" data-slug="vision-pro" data-group="commercial" decoding="async" draggable="false" />
+          <img data-src="/media/stills/vision-pro-3.jpg" alt="" data-slug="vision-pro" data-group="commercial" decoding="async" draggable="false" />
+          <img data-src="/media/stills/vision-pro-4.jpg" alt="" data-slug="vision-pro" data-group="commercial" decoding="async" draggable="false" />
         </span>
+        <span class="view-film label" aria-hidden="true">View film ↘&#xFE0E;</span>
       </a>
-      <span class="view-film label" aria-hidden="true">View film ↘&#xFE0E;</span>
     </div>
     <div class="hero-foot">
       <h1 class="hero-name" id="hero-name" aria-label="Charlie Painter"><span aria-hidden="true">Charlie Painter</span></h1>
       <div class="hero-details">
         <p class="hd-row"><span class="hd-key label" aria-hidden="true">Role</span><span class="hero-role">Director of Photography</span></p>
         <p class="hd-row hd-based"><span class="hd-key label" aria-hidden="true">Based</span><span>London, UK</span></p>
-        <div class="hd-row"><span class="hd-key label" aria-hidden="true">Work</span><div class="toggle label" id="toggle" role="radiogroup" aria-label="Work"><span class="thumb" aria-hidden="true"></span><button class="opt" role="radio" aria-checked="true" data-group="narrative">Narrative</button><button class="opt" role="radio" aria-checked="false" tabindex="-1" data-group="commercial">Commercial</button></div></div>
+        <div class="hd-row"><span class="hd-key label" aria-hidden="true">Work</span><div class="toggle label" role="radiogroup" aria-label="Work"><span class="thumb" aria-hidden="true"></span><button class="opt" role="radio" aria-checked="true" data-group="narrative">Narrative</button><button class="opt" role="radio" aria-checked="false" tabindex="-1" data-group="commercial">Commercial</button></div></div>
       </div>
     </div>
     <span class="hero-shade" aria-hidden="true"></span>
   </section>
 
   <main class="page">
-    <!-- SELECTED WORKS: the switch again, then four films for whichever half is on, each named under its picture -->
+    <!-- SELECTED WORKS: four films for whichever half the switch (in the header by now) is on, each named under its
+         picture -->
     <section class="work" id="work" aria-labelledby="work-title">
       <header class="work-head">
-        <div class="toggle label" role="radiogroup" aria-label="Work"><span class="thumb" aria-hidden="true"></span><button class="opt" role="radio" aria-checked="true" data-group="narrative">Narrative</button><button class="opt" role="radio" aria-checked="false" tabindex="-1" data-group="commercial">Commercial</button></div>
         <h2 class="label" id="work-title">Selected works <sup>04</sup></h2>
       </header>
       <div class="groups" id="groups">

@@ -522,6 +522,17 @@
     ]
   ],
   "about": "Charlie Painter is a narrative features & shorts cinematographer, based in London, and a British Society of Cinematographers mentee.",
+  "focus": {
+    "operationdynamo-1": 25,
+    "operationdynamo-5": 45,
+    "operationdynamo-2": 30,
+    "johnsmiths-1": 40,
+    "johnsmiths-r2": 25,
+    "johnsmiths-r3": 30,
+    "66north-2": 30,
+    "aberfeldy-r2": 30,
+    "aberfeldy-r4": 55
+  },
   "showcase": [
     {
       "slug": "vetala",

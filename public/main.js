@@ -23,39 +23,16 @@
 
   // the intro plays once per visit (the page marks it before anything paints); the stills start once it's done
   let introDone = !html.classList.contains("intro");
+  if (introDone) html.classList.add("ready");   // (from here on the header's switch comes and goes quickly; styles.css)
 
   /* ======================================================================
-     THE SCREEN — three stills from each of the four films, each at its own shape, one dissolving into the next: the
+     THE SCREEN — three stills from each of the four films, all in the one frame, one dissolving into the next: the
      narrative films, or the commercial ones, whichever the switch is on. Top left is the film that's up, and a line
      for each film that fills while its stills are up; click one to go to that film, click the picture to open it. It
      rests while it's covered, while a film is open, and while the page is hidden
      ====================================================================== */
   const SHOT = 2400;   // how long each still is up
   const allTicks = $$(".tick"), tickNow = $("#ticker"), tickIndex = $("#ticker-index"), tickTitle = $("#ticker-title"), tickKind = $("#ticker-kind");
-  // where a still's own shape puts its picture on the stage: as big as fits, hung from the stage's left and top
-  // (--pic-align and --pic-anchor: 0 is the left / the top, .5 the middle, 1 the right / the foot). In Charlie's own
-  // layout, where his name lies over the picture, a wide one comes down until it does (--pic-tuck: how much of the
-  // name's height). View film then sits in the top corner of the picture that's up
-  const stage = $("#stage"), heroName = $("#hero-name");
-  const seat = (img) => {
-    const cs = getComputedStyle(stage), w = stage.clientWidth, h = stage.clientHeight, a = parseFloat(img.dataset.ar) || 2.39;
-    const num = (name, or) => { const v = parseFloat(cs.getPropertyValue(name)); return Number.isFinite(v) ? v : or; };
-    const anchor = num("--pic-anchor", 0), align = num("--pic-align", 0.5), tuck = num("--pic-tuck", 0);
-    const pw = Math.min(w, h * a), ph = pw / a, x = (w - pw) * align;
-    let y = (h - ph) * anchor;
-    if (tuck) {
-      const n = heroName.getBoundingClientRect(), s = stage.getBoundingClientRect();
-      y = clamp(n.top - s.top + n.height * tuck - ph, y, h - ph);
-    }
-    img.style.objectPosition = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
-    return { x, y };
-  };
-  const frameUp = (img) => {
-    const { x, y } = seat(img);
-    stage.style.setProperty("--pic-x", `${x.toFixed(1)}px`);
-    stage.style.setProperty("--pic-y", `${y.toFixed(1)}px`);
-  };
-  const seatAll = () => { allShots.forEach(seat); frameUp(cur); };
   let reelGroup = shots[0].dataset.group, ticks, segs, runs;
   // the dashes for the reel that's showing, and each film's stills in it
   const cast = () => {
@@ -93,7 +70,6 @@
       // the one underneath goes once the new one has covered it
       setTimeout(() => { if (!prev.classList.contains("is-on")) prev.classList.remove("was-on"); }, reduceMotion ? 0 : 1000);
     }
-    frameUp(shot);
     // the next stills start loading before they're needed
     load(shot);
     [1, 2].forEach((d) => load(shots[(at + d) % shots.length]));
@@ -130,9 +106,6 @@
     if (to) loaded(to).then(() => { if (shots.includes(to)) { show(shots.indexOf(to)); wake(); } });
   }));
   document.addEventListener("visibilitychange", wake);
-  window.addEventListener("resize", seatAll);
-  document.fonts.ready.then(seatAll);   // (his name's size settles with its face)
-  seatAll();
   show(0);
 
   /* ---------- The intro, as on Painter.Studio: a small frame flicks through the work while a count runs up, then opens
@@ -160,7 +133,7 @@
       html.classList.remove("intro");
       try { sessionStorage.setItem("cp-intro", "1"); } catch (e) {}
       requestAnimationFrame(() => requestAnimationFrame(() => { scr.style.clipPath = "inset(0px 0px 0px 0px)"; }));
-      setTimeout(() => { scr.style.clipPath = ""; introDone = true; wake(); }, 1500);
+      setTimeout(() => { scr.style.clipPath = ""; introDone = true; html.classList.add("ready"); wake(); }, 1500);
     };
     const FLICKS = 24;
     let n = 0;
@@ -197,17 +170,48 @@
   else window.addEventListener("load", warm, { once: true });
 
   /* ======================================================================
-     THE HEADER — the page slides up over the pinned screen, which dims, goes out of focus and then rests. Once the
-     page is under the header, the header takes its ground and the small name joins it
+     THE HEADER — the page slides up over the pinned screen, which dims, goes out of focus and then rests. As it comes
+     it pushes his name and the switch up off the first screen and into the header: the name shrinks into the left,
+     the switch settles in the middle (on a phone, just under the header). Both are the header's all along, laid over
+     the places kept for them on the first screen; here those places are measured, and the header told where each
+     starts and ends. The move itself is styles.css's, tied to the scroll where the browser can do that; where it
+     can't, it's given how far the page has come (--p). Once the page is under the header, the header takes its ground
      ====================================================================== */
-  // how far the page travels before it covers the screen: measured, not read on every scroll
-  const shade = $(".hero-shade");
-  let span = 1;
-  const measure = () => { span = Math.max(1, hero.offsetHeight); };
+  const shade = $(".hero-shade"), foot = $(".hero-foot"), nameSlot = $("#hero-name"), switchSlot = $(".toggle", foot);
+  const nameBig = $("#name"), mark = $(".mark", bar), barSwitch = $(".toggle", bar);
+  // how far the page travels before it covers the screen (span) and before it's under the header (travel): measured,
+  // not read on every scroll
+  let span = 1, travel = 1;
+  const dock = () => {
+    html.classList.add("measuring");   // (everything where it rests, however far the page has come)
+    const h = hero.getBoundingClientRect(), b = bar.getBoundingClientRect();
+    const n0 = nameSlot.getBoundingClientRect(), n1 = mark.getBoundingClientRect();
+    const s0 = switchSlot.getBoundingClientRect(), s1 = barSwitch.getBoundingClientRect();
+    const scale = parseFloat(getComputedStyle(mark).fontSize) / parseFloat(getComputedStyle(nameBig).fontSize);
+    html.classList.remove("measuring");
+    const set = (k, v) => bar.style.setProperty(k, `${v.toFixed(2)}px`);
+    set("--nx0", n0.left - h.left); set("--ny0", n0.top - h.top);       // his name: from its place on the first screen…
+    set("--nx1", n1.left - b.left); set("--ny1", n1.top - b.top);       // …to the small name's place, at its size
+    bar.style.setProperty("--ns", scale.toFixed(5));
+    hero.style.setProperty("--rise", `${(n0.top - h.top - (n1.top - b.top)).toFixed(2)}px`);   // (how far up his name goes)
+    set("--tx0", (s0.left - h.left) - (s1.left - b.left));              // the switch: how far its place in the details
+    set("--ty0", (s0.top - h.top) - (s1.top - b.top));                  // is from its place in the header
+    html.classList.add("docks");   // from here the header's own are what's seen
+  };
+  const measure = () => {
+    span = Math.max(1, hero.offsetHeight);
+    travel = Math.max(1, span - bar.offsetHeight);
+    dock();
+  };
   const onScroll = () => {
-    const y = window.scrollY, c = clamp(y / span, 0, 1);
-    if (!scrollLinked) shade.style.opacity = c.toFixed(3);
-    bar.classList.toggle("is-solid", y >= span - bar.offsetHeight - 0.5);
+    const y = window.scrollY, c = clamp(y / span, 0, 1), p = clamp(y / travel, 0, 1);
+    if (!scrollLinked) {
+      shade.style.opacity = c.toFixed(3);
+      bar.style.setProperty("--p", p.toFixed(4));
+      hero.style.setProperty("--p", p.toFixed(4));
+    }
+    bar.classList.toggle("is-docking", p > 0.99);   // the small name can be reached once it's there
+    bar.classList.toggle("is-solid", y >= travel - 0.5);
     if ((c >= 0.999) !== covered) {
       covered = c >= 0.999;
       wake();
@@ -215,10 +219,11 @@
   };
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", () => { measure(); onScroll(); });
+  document.fonts.ready.then(() => { measure(); onScroll(); });   // (the labels' widths settle with their face)
 
   /* ======================================================================
-     THE SWITCH — narrative or commercial work. The light pill slides under the one that's on, and the frames change
-     over to that half. There are two, kept in step: the bar's, and on a phone the one at the top of the work
+     THE SWITCH — narrative or commercial work. The pill slides under the one that's on, and the frames change over
+     to that half. There are two, kept in step: the header's, and the one that keeps its place on the first screen
      ====================================================================== */
   const toggles = $$(".toggle"), opts = $$(".opt");
   const groups = $$(".group", groupsEl);
@@ -344,7 +349,7 @@
      can't be reached (Tab stays in the panel). Whatever is cut short carries on from where it had got to
      ====================================================================== */
   const scrim = $("#scrim"), layer = $("#layer"), proj = $("#proj"), sheetBody = $("#proj-body"), progress = $(".sheet-progress i");
-  const behind = [$(".page"), hero];
+  const behind = [$(".page"), hero, bar];
   const asPhone = window.matchMedia("(max-width: 760px)");
   let lastFocus = null, current = null, moving = 0;
   const motion = (el, frames, o) => (reduceMotion ? null : el.animate(frames, o));
@@ -540,6 +545,7 @@
     entries.forEach((e) => { passed[sections.indexOf(e.target)] = e.isIntersecting || e.boundingClientRect.top < 0; });
     const on = passed.lastIndexOf(true);
     navLinks.forEach((a, i) => a.classList.toggle("is-on", i === on));
+    bar.classList.toggle("no-switch", on > 0);   // the switch is for the selected works: past them, it goes
   }, { rootMargin: "0px 0px -50% 0px" });
   sections.forEach((el) => el && lights.observe(el));
 
