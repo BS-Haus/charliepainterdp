@@ -50,19 +50,12 @@
     img.style.objectPosition = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
     return { x, y };
   };
-  // (one of the layouts we're choosing between sets his name the full width of the screen: fitted, as on Painter.Studio)
-  const fitName = () => {
-    hero.style.removeProperty("--name");
-    if (html.dataset.hero !== "across" || window.matchMedia("(max-width: 760px)").matches) return;
-    hero.style.setProperty("--name", "100px");
-    hero.style.setProperty("--name", `${((100 * heroName.parentElement.clientWidth * 0.992) / heroName.firstElementChild.getBoundingClientRect().width).toFixed(2)}px`);
-  };
   const frameUp = (img) => {
     const { x, y } = seat(img);
     stage.style.setProperty("--pic-x", `${x.toFixed(1)}px`);
     stage.style.setProperty("--pic-y", `${y.toFixed(1)}px`);
   };
-  const seatAll = () => { fitName(); allShots.forEach(seat); frameUp(cur); };
+  const seatAll = () => { allShots.forEach(seat); frameUp(cur); };
   let reelGroup = shots[0].dataset.group, ticks, segs, runs;
   // the dashes for the reel that's showing, and each film's stills in it
   const cast = () => {

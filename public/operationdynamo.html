@@ -32,9 +32,8 @@
       html.classList.add("js");
       // the intro plays once per visit (not when the visit starts on a film's own page: the film opens straight away)
       try { if (!html.dataset.film && !sessionStorage.getItem("cp-intro") && !matchMedia("(prefers-reduced-motion: reduce)").matches) html.classList.add("intro"); } catch (e) {}
-      // (while we choose a layout for the first screen: ?hero=table, across or charlie shows another; see styles.css)
-      var hero = new URLSearchParams(location.search).get("hero");
-      if (hero === "table" || hero === "across" || hero === "charlie") html.dataset.hero = hero;
+      // (?hero=charlie lays the first screen out as Charlie first drew it, to set beside the one we chose; see styles.css)
+      if (new URLSearchParams(location.search).get("hero") === "charlie") html.dataset.hero = "charlie";
     })();
   </script>
 </head>
@@ -61,8 +60,8 @@
        for each film that fills while its stills play; top right, the places to go. Under them the stills from the work,
        three from each film, each at its own shape and as big as fits, hung from the left margin, still, one dissolving
        into the next; View film sits in the picture's top corner (click the picture and that film opens). Under the
-       picture, his name, large, at the left, and in a column at the right what he does and the narrative / commercial
-       switch. Pinned; the page slides up over it. (Every arrow carries &#xFE0E;, which keeps it a plain arrow: phones
+       picture, his name, large, at the left, and at the right a small table of details: what he does, where he's
+       based, and the narrative / commercial switch. Pinned; the page slides up over it. (Every arrow carries &#xFE0E;, which keeps it a plain arrow: phones
        otherwise draw it as an emoji) -->
   <section class="hero" id="top" aria-label="Selected stills">
     <div class="hero-top">
