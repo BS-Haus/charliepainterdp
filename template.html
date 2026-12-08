@@ -106,16 +106,17 @@
 
   <main class="page">
     <!-- SELECTED WORKS: four films for whichever half the switch is on, each named under its picture. The switch is
-         here again as a dock: a pill that keeps to the foot of the screen while these go by, and rests under the last
-         of them -->
+         here on the works' top line, at the other end from the heading: it goes up with the page, holds under the
+         header while these go by, and leaves with them. (Where the browser can, it's the one seen on the first
+         screen too, waiting there to be picked up: styles.css) -->
     <section class="work" id="work" aria-labelledby="work-title">
+      <div class="work-switch" id="work-switch"><div class="toggle label" role="radiogroup" aria-label="Work"><span class="thumb" aria-hidden="true"></span>{{TOGGLE}}</div></div>
       <header class="work-head">
         <h2 class="label" id="work-title">Selected works <sup>{{WORK_COUNT}}</sup></h2>
       </header>
       <div class="groups" id="groups">
 {{GROUPS}}
       </div>
-      <div class="toggle dock label" id="dock" role="radiogroup" aria-label="Work"><span class="thumb" aria-hidden="true"></span>{{TOGGLE}}</div>
     </section>
 
     <!-- CV: the plain list producers expect -->

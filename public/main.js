@@ -221,10 +221,12 @@
      with it. The name is the header's all along, laid over the place kept for it on the first screen; here that place
      is measured, and the header told where the name starts and ends. The move itself is styles.css's, tied to the
      scroll where the browser can do that; where it can't, it's given how far the page has come (--p). Once the page
-     is under the header, the header takes its ground. And the dock (the switch, for the selected works) springs up
-     at the foot of the screen once the works have come up, and drops away again on the way back to the first screen
+     is under the header, the header takes its ground. The switch isn't the header's: it's on the top line of the
+     selected works, and where the browser can tie motion to the scroll it waits in its place on the first screen for
+     that line to come and pick it up (styles.css); here that's measured too
      ====================================================================== */
-  const shade = $(".hero-shade"), heroTop = $(".hero-top"), mark = $(".mark", bar), dock = $("#dock");
+  const shade = $(".hero-shade"), heroTop = $(".hero-top"), mark = $(".mark", bar);
+  const carried = $("#work-switch"), switchSlot = $(".hero-foot .toggle");
   // how far the page travels before it covers the screen (span) and before it's under the header (travel): measured,
   // not read on every scroll
   let span = 1, travel = 1;
@@ -239,10 +241,28 @@
     layLetters();
     html.classList.add("docks");   // from here the header's name is the one that's seen
   };
+  // the switch on the works' top line: how far the page comes before that line is level with the switch's place on
+  // the first screen (till then it waits there), how far before it holds under the header, and how far across
+  const carry = () => {
+    if (!scrollLinked) return;   // (otherwise the first screen keeps its own switch)
+    html.classList.remove("carries");
+    html.classList.add("measuring");   // (the switch where it rests in the page)
+    const a = switchSlot.getBoundingClientRect(), b = $(".toggle", carried).getBoundingClientRect();
+    // (measured from the line the switch rides on, and from its place less whatever it's shifted by while coming in)
+    const rests = carried.getBoundingClientRect().top + window.scrollY, holds = parseFloat(getComputedStyle(carried).top) || 0;
+    const place = a.top - new DOMMatrixReadOnly(getComputedStyle(switchSlot).transform).m42;
+    html.classList.remove("measuring");
+    const s1 = Math.max(1, rests - place), s2 = Math.max(s1 + 1, rests - holds);
+    carried.style.setProperty("--s1", `${s1.toFixed(1)}px`);
+    carried.style.setProperty("--s2", `${s2.toFixed(1)}px`);
+    carried.style.setProperty("--dx", `${(a.left - b.left).toFixed(1)}px`);
+    html.classList.add("carries");
+  };
   const measure = () => {
     span = Math.max(1, hero.offsetHeight);
     travel = Math.max(1, span - bar.offsetHeight);
     seat();
+    carry();
   };
   const onScroll = () => {
     const y = window.scrollY, c = clamp(y / span, 0, 1), p = clamp(y / travel, 0, 1);
@@ -254,7 +274,6 @@
     bar.classList.toggle("is-docking", p > 0.99);   // the small name can be reached once it's there
     bar.classList.toggle("is-solid", y >= travel - 0.5);
     heroTop.classList.toggle("is-gone", p > 0.8);   // (the film's line can't be reached once it's faded away)
-    dock.classList.toggle("is-on", y > 150);   // (the works are up: room for the dock on them)
     if ((c >= 0.999) !== covered) {
       covered = c >= 0.999;
       wake();
@@ -266,7 +285,8 @@
 
   /* ======================================================================
      THE SWITCH — narrative or commercial work. The pill slides under the one that's on, and the frames change over
-     to that half. There are two, kept in step: the one in the details on the first screen, and the dock
+     to that half. There are two, kept in step: the one in the details on the first screen, and the one on the works'
+     top line (only one of them is seen at a time)
      ====================================================================== */
   const toggles = $$(".toggle"), opts = $$(".opt");
   const groups = $$(".group", groupsEl);

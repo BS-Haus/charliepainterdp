@@ -3,8 +3,8 @@
 
    The first screen is on one grid: the film that's up at the top left, the places to go at the top right, the
    stills in one frame from margin to margin, his name large under the picture at the left and the details (with the
-   narrative / commercial switch) at the right. Scroll, and his name goes up into the header; for the selected works
-   the switch is a dock at the foot of the screen.
+   narrative / commercial switch) at the right. Scroll, and his name goes up into the header; the switch is picked up
+   by the top line of the selected works and stays with them, at the right under the header.
 
    Type, as on Painter.Studio: Helvetica Neue (Inter Tight where a device hasn't got it) for everything, set tight and
    light at size; Inter Tight in small tracked capitals for the labels. Black, hairlines, one red light. Motion as on
@@ -26,6 +26,7 @@
   --pad: clamp(16px, 2.2vw, 32px);
   --bar: 56px;                /* the header */
   --mark: 19px;               /* his name, once it's in the header */
+  --sw: 36px;                 /* the switch, top to bottom */
   --name: clamp(54px, min(10.4vw, 16svh), 190px);     /* and on the first screen (kept to what leaves the picture its width on an ordinary screen) */
   --travel: calc(max(100svh, 440px) - var(--bar));    /* how far the page comes before it's under the header */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -178,7 +179,7 @@ i { font-style: normal; }
 .enter .hero-name > span, .enter .name-whole { transform: translateY(105%); }
 .enter .name-letters i { transform: translateY(112%); }
 .enter .hero-details::before, .enter .hd-row::after { transform: scaleX(0); }
-.enter .hd-row > * { opacity: 0; transform: translateY(12px); }
+.enter .hd-row > *, .enter .work-switch .toggle { opacity: 0; transform: translateY(12px); }
 .enter .reel-now { opacity: 0; transform: translateY(-8px); }
 .enter .ticker-list { transform: scaleX(0); }
 .enter .nav a { opacity: 0; transform: translateY(-8px); }
@@ -220,15 +221,23 @@ i { font-style: normal; }
 .opt[aria-checked="true"]::before { background: var(--rec); opacity: 1; box-shadow: 0 0 6px rgb(242 35 27 / .8); }
 @media (pointer: coarse) { .opt::after { content: ""; position: absolute; inset: -8px 0; } }
 
-/* THE DOCK — the switch again, for the selected works: a pill docked at the foot of the screen, in the middle, while
-   the films go by behind it. It springs up from the edge once the works have come up (main.js says when; it drops
-   away again, quicker, on the way back up to the first screen), keeps to the foot of the screen for as long as the
-   works last, and comes to rest under the last of them, where it leaves with them */
-.dock { position: sticky; bottom: max(22px, calc(env(safe-area-inset-bottom) + 12px)); z-index: 5; display: flex; width: fit-content; margin: clamp(30px, 3.4vw, 52px) auto 0; background: rgb(17 17 17 / .84);
-  box-shadow: 0 0 0 .5px rgb(255 255 255 / .16), 0 16px 40px rgb(0 0 0 / .55);
-  opacity: 0; visibility: hidden; transform: translateY(30px) scale(.94); transition: transform .28s var(--out), opacity .2s var(--out), visibility 0s .28s; }
-.dock.is-on { opacity: 1; visibility: visible; transform: none; transition: transform .7s var(--spring), opacity .3s var(--out), visibility 0s; }
-.dock .opt, .dock .thumb { height: 32px; }
+/* THE SWITCH, CARRIED — the switch for the selected works belongs to the page that slides up: it sits at the right of
+   the works' top line, level with the heading, goes up with the page, holds just under the header while the films go
+   by beneath it, and leaves with the last of them. Where the browser can tie motion to the scroll it is also the
+   switch seen on the first screen: it waits in its place in the details while the page comes up behind it, and is
+   picked up as the page's top line arrives, easing across to the right margin on the way up. main.js measures the
+   three numbers that takes: how far the page comes before its top line is level with that place (--s1), how far
+   before the switch holds under the header (--s2), and how far across that place is (--dx). Where the browser can't,
+   the first screen keeps a switch of its own, which the page covers */
+.work-switch { position: sticky; top: calc(var(--bar) + 10px); z-index: 5; display: flex; justify-content: flex-end; height: var(--sw); margin-bottom: 18px; padding: 0 var(--pad); pointer-events: none; }
+.work-switch + .work-head { margin-top: calc((var(--sw) + 18px) * -1); }   /* (the heading's line starts level with the switch: the switch takes up no room of its own, and lets go a little before the works end) */
+.work-switch .toggle { pointer-events: auto; background: rgb(17 17 17 / .8); box-shadow: 0 0 0 .5px rgb(255 255 255 / .14), 0 10px 30px rgb(0 0 0 / .45);
+  transition: opacity .9s var(--expo) .93s, transform 1.1s var(--expo) .93s; }   /* (it comes in with the details' third row) */
+.carries .hero-foot .toggle { visibility: hidden; }
+.carries .work-switch { animation: carry-wait linear both, carry-across linear both; animation-timeline: scroll(root block), scroll(root block); animation-range: 0px var(--s1, 1px), var(--s1, 1px) var(--s2, 2px); }
+@keyframes carry-wait { from { translate: 0 calc(var(--s1, 0px) * -1); } to { translate: 0 0; } }
+@keyframes carry-across { from { transform: translateX(var(--dx, 0px)); } to { transform: translateX(0px); } }
+.measuring .work-switch { position: static; }   /* (where it rests in the page, for main.js to measure) */
 
 /* THE PAGE — slides up over the first screen */
 .page { position: relative; z-index: 1; background: var(--bg); }
@@ -240,6 +249,7 @@ i { font-style: normal; }
 .work { padding-top: clamp(18px, 2.4vw, 32px); }
 .work-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 var(--pad) clamp(18px, 2.2vw, 30px); }
 .work-head h2 { color: var(--fg); white-space: nowrap; }
+@media (min-width: 761px) { .work-head h2 { line-height: var(--sw); } }   /* (level with the switch at the line's other end) */
 .work-head sup { margin-left: 6px; font-size: inherit; color: var(--dim); vertical-align: baseline; font-variant-numeric: tabular-nums; }
 .groups { display: grid; overflow-anchor: none; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(30px, 3.4vw, 52px) clamp(10px, 1.2vw, 18px); padding: 0 var(--pad); }
@@ -410,7 +420,7 @@ i { font-style: normal; }
 
 /* PHONES */
 @media (max-width: 760px) {
-  :root { --bar: 52px; --mark: 17px; --name: min(13.6vw, 16svh); }
+  :root { --bar: 52px; --mark: 17px; --sw: 40px; --name: min(13.6vw, 16svh); }
   .nav .long { display: none; }
   .nav .short { display: inline; }
   .nav a { height: 44px; }
@@ -430,7 +440,9 @@ i { font-style: normal; }
   .hero-details { gap: 16px; margin-top: 8px; padding: 0; }
   .opt { height: 32px; }
   .thumb { height: 32px; }
-  .dock .opt, .dock .thumb { height: 36px; }   /* (the dock is under the thumb: a little taller) */
+  /* (the switch rides at the left of the works' top line, where it is on the first screen; the heading goes under it) */
+  .work-switch { justify-content: flex-start; }
+  .work-head { padding-top: calc(var(--sw) + 14px); }
   /* the films one under another */
   .grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   .tile-pic { aspect-ratio: 1.9 / 1; }
