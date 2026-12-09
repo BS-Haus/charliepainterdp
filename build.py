@@ -17,9 +17,13 @@ esc = html.escape
 LABELS = {"narrative": "Narrative", "commercial": "Commercial"}
 KINDS = {"Short": "Short film", "Feature": "Feature film"}
 FILMS = {f["slug"]: f for g in ("narrative", "commercial") for f in content[g]}
+# work that isn't out yet: a frame and a name, shown as coming soon, with no page of its own
+SOON = {s["slug"]: {**s, "kind": "Coming soon", "stills": [s["still"]]} for s in content.get("soon", [])}
 GROUP = {f["slug"]: g for g in ("narrative", "commercial") for f in content[g]}   # which half of the work a film is in
+GROUP.update({s["slug"]: s["group"] for s in SOON.values()})
+WORK = {**FILMS, **SOON}
 # the four films shown for each half, in order (the rest are in the CV, and keep their own pages)
-FEATURED = {g: [FILMS[s] for s in content["featured"][g]] for g in ("narrative", "commercial")}
+FEATURED = {g: [WORK[s] for s in content["featured"][g]] for g in ("narrative", "commercial")}
 PICKS = {s["slug"]: s["stills"] for s in content["showcase"]}   # the stills chosen for each film on the first screen
 REEL = [{"slug": f["slug"], "stills": PICKS[f["slug"]]} for g in ("narrative", "commercial") for f in FEATURED[g]]
 
@@ -44,6 +48,11 @@ def jpeg_size(name):
     raise ValueError(f"no frame header in {name}.jpg")
 
 
+def srcset(name):
+    """A still at both its sizes: 1200 wide (media/mid) and as it is (up to 2400 wide)."""
+    return f"/media/mid/{name}.jpg 1200w, /media/stills/{name}.jpg {jpeg_size(name)[0]}w"
+
+
 def shape(name):
     """A still's shape: its width over its height."""
     w, h = jpeg_size(name)
@@ -58,12 +67,23 @@ def projects():
             for group in ("narrative", "commercial") for f in content[group]]
 
 
+TILE_SIZES = "(max-width: 760px) calc(100vw - 32px), 50vw"
+
+
 def film_tile(f, eager):
     """A frame per film: its one best still, and under it, always there, its title and what it won (or failing that who
-    made it)."""
+    made it). Work that isn't out yet has its frame and its name, and says it's coming soon; it opens nothing."""
+    s = f["stills"][0]
+    pic = (f'<img src="/media/stills/{s}.jpg" srcset="{srcset(s)}" sizes="{TILE_SIZES}" alt="" loading="{"eager" if eager else "lazy"}" '
+           f'decoding="async" draggable="false" />')
+    if f["slug"] in SOON:
+        return f'''        <article class="tile is-soon" data-still="{s}">
+          <div class="tile-pic">{pic}</div>
+          <div class="tile-cap"><h3 class="tile-title label">{esc(f["title"])}</h3><p class="tile-credit">Coming soon</p></div>
+        </article>'''
     under = f.get("accolade") or credit_line(f) or KINDS.get(f["kind"], f["kind"])
-    return f'''        <article class="tile" data-slug="{f["slug"]}">
-          <div class="tile-pic"><img src="/media/stills/{f["stills"][0]}.jpg" alt="" loading="{"eager" if eager else "lazy"}" decoding="async" draggable="false" /><span class="tile-view label" aria-hidden="true">View film ↘&#xFE0E;</span></div>
+    return f'''        <article class="tile" data-slug="{f["slug"]}" data-still="{s}">
+          <div class="tile-pic">{pic}<span class="tile-view label" aria-hidden="true">View film ↘&#xFE0E;</span></div>
           <div class="tile-cap"><h3 class="tile-title label"><a href="/{f["slug"]}">{esc(title_of(f))}</a></h3><p class="tile-credit">{esc(under)}</p></div>
         </article>'''
 
@@ -79,17 +99,21 @@ def group_section(group, first):
 
 
 def screen():
-    """The first screen's stills, three from each of the best films, one after another, each at its own shape (--a, its
-    width over its height: styles.css fits it into the room there is); each knows its half of the work, so the switch
-    can change the reel (narrative to start with)"""
+    """The first screen's stills, the ones chosen for each of the four films, one after another, each at its own shape
+    (--a, its width over its height: styles.css fits it into the room there is); each knows its half of the work, so
+    the switch can change the reel (narrative to start with). Work that's coming soon carries its name, as it has no
+    page to look it up from"""
     shots = []
     for show in REEL:
+        f = WORK[show["slug"]]
+        soon = f' data-soon data-name="{esc(f["title"])}"' if show["slug"] in SOON else ""
         for s in show["stills"]:
             first = not shots
             on = ' class="is-on"' if first else ""
             # only the first loads with the page; main.js gives the rest their source as they're coming up
-            src = f'src="/media/stills/{s}.jpg" loading="eager"' if first else f'data-src="/media/stills/{s}.jpg"'
-            shots.append(f'<img {src} alt="" data-slug="{show["slug"]}" data-group="{GROUP[show["slug"]]}" '
+            src = (f'src="/media/stills/{s}.jpg" srcset="{srcset(s)}" loading="eager"' if first
+                   else f'data-src="/media/stills/{s}.jpg" data-srcset="{srcset(s)}"')
+            shots.append(f'<img {src} sizes="100vw" alt="" data-slug="{show["slug"]}" data-group="{GROUP[show["slug"]]}"{soon} '
                          f'decoding="async" draggable="false"{on} style="--a: {shape(s)}" />')
     return "\n          ".join(shots)
 
@@ -101,7 +125,7 @@ def ticker():
     start = GROUP[REEL[0]["slug"]]
     return "".join(
         f'<li{"" if GROUP[show["slug"]] == start else " hidden"}><button class="tick" data-slug="{show["slug"]}" data-group="{GROUP[show["slug"]]}"{current if i == 0 else ""}>'
-        f'<span class="seg"><i></i></span><span class="tick-name">{esc(FILMS[show["slug"]]["title"])}</span></button></li>'
+        f'<span class="seg"><i></i></span><span class="tick-name">{esc(WORK[show["slug"]]["title"])}</span></button></li>'
         for i, show in enumerate(REEL)
     )
 
@@ -229,7 +253,7 @@ def about_film(f):
 def page(film=None):
     """The site's head for the whole site, or for one film's own page."""
     if film is None:
-        still, title = "operationdynamo-1", "Charlie Painter — Director of Photography, London"
+        still, title = "operationdynamo-c2", "Charlie Painter — Director of Photography, London"
         meta = {"TITLE": title, "OG_TITLE": "Charlie Painter — Director of Photography", "URL": f"{SITE}/",
                 "DESCRIPTION": "Charlie Painter is a London-based cinematographer working across narrative features, shorts and commercials. "
                                "Winner of Best Cinematography at SSIFF 2025 and a British Society of Cinematographers mentee.",

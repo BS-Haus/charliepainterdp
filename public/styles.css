@@ -150,6 +150,7 @@ i { font-style: normal; }
 .screen-link:hover .view-film, .screen-link:focus-visible .view-film { opacity: 1; transform: none; }
 @media (hover: none) { .view-film { opacity: 1; transform: none; transition: opacity .9s var(--expo) .9s; } }
 /* (it goes as soon as the page starts to come up: his name travels up across that corner) */
+.screen-link:not([href]) .view-film { display: none; }   /* (a picture of work that's coming soon opens nothing) */
 .hero.is-leaving .screen-link .view-film { opacity: 0; transition: opacity .2s var(--out); }
 /* the foot, on twelve columns: his name's place at the left; at the right, level with the name's foot, the details:
    what he does, where he's based, and the narrative / commercial switch. The page covers them as it comes */
@@ -280,6 +281,7 @@ i { font-style: normal; }
 .groups { display: grid; overflow-anchor: none; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(30px, 3.4vw, 52px) clamp(10px, 1.2vw, 18px); padding: 0 var(--pad); }
 .tile { cursor: pointer; }
+.tile.is-soon { cursor: default; }   /* (coming soon: nothing to open yet) */
 .tile-pic { position: relative; display: block; aspect-ratio: 2.2 / 1; overflow: hidden; background: var(--tile); transition: background-color .8s var(--out) .6s; }
 .tile-pic img { width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; transition: filter .2s var(--out); }
 .tile-view { position: absolute; top: 14px; left: 16px; text-shadow: 0 1px 10px rgb(0 0 0 / .55); opacity: 0; transform: translateY(4px); pointer-events: none;
@@ -292,7 +294,7 @@ i { font-style: normal; }
 .tile.rising .tile-pic img { transition: clip-path 1.5s var(--inout) var(--d, 0ms), transform 2.2s var(--expo) var(--d, 0ms); }
 .tile.rising .tile-cap { transition: opacity 1s var(--expo) calc(var(--d, 0ms) + .7s), transform 1.2s var(--expo) calc(var(--d, 0ms) + .7s); }
 @media (hover: hover) and (pointer: fine) {
-  .tile.in:hover .tile-pic img { filter: brightness(1.08); }
+  .tile.in:not(.is-soon):hover .tile-pic img { filter: brightness(1.08); }   /* (coming soon has nothing to open, so it doesn't answer the pointer) */
   .tile.in:hover .tile-view, .tile:focus-within .tile-view { opacity: 1; transform: none; }
 }
 

@@ -84,7 +84,8 @@
      for each film that fills while its stills are up; click one to go to that film, click the picture to open it. It
      rests while it's covered, while a film is open, and while the page is hidden
      ====================================================================== */
-  const SHOT = 2400;   // how long each still is up
+  const SHOT = 2400;   // how long each still is up, where a film has several
+  const ALONE = 5200;  // and where it has the one
   const allTicks = $$(".tick"), tickNow = $("#ticker"), tickIndex = $("#ticker-index"), tickTitle = $("#ticker-title"), tickKind = $("#ticker-kind");
   let reelGroup = shots[0].dataset.group, ticks, segs, runs;
   // the dashes for the reel that's showing, and each film's stills in it
@@ -111,9 +112,14 @@
   };
 
   const film = () => ticks.findIndex((tk) => tk.dataset.slug === shots[at].dataset.slug);
+  const dwell = () => (runs[film()]?.length > 1 ? SHOT : ALONE);
   // the films before are full and those after empty (set when the film changes); only the one that's up moves
   // a still gets its source when it's coming up (only the first has one from the start)
-  const load = (img) => { if (img && !img.getAttribute("src") && img.dataset.src) img.src = img.dataset.src; };
+  const load = (img) => {
+    if (!img || img.getAttribute("src") || !img.dataset.src) return;
+    if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+    img.src = img.dataset.src;
+  };
   const loaded = (img) => { load(img); return (img.complete ? Promise.resolve() : img.decode()).catch(() => {}); };
   const fill = () => {
     const f = film(), run = runs[f], k = run.indexOf(shots[at]);
@@ -121,7 +127,7 @@
       segs.forEach((seg, i) => { if (i !== f) seg.style.transform = `scaleX(${i < f ? 1 : 0})`; });
       filled = f;
     }
-    segs[f].style.transform = `scaleX(${((k + t / SHOT) / run.length).toFixed(4)})`;
+    segs[f].style.transform = `scaleX(${((k + t / dwell()) / run.length).toFixed(4)})`;
   };
   const show = (i) => {
     const prev = cur;
@@ -140,13 +146,20 @@
     // the next stills start loading before they're needed
     load(shot);
     [1, 2].forEach((d) => load(shots[(at + d) % shots.length]));
-    const f = film(), p = bySlug.get(shot.dataset.slug);
+    const f = film(), p = bySlug.get(shot.dataset.slug), soon = !p && "soon" in shot.dataset;
     allTicks.forEach((tk) => (tk === ticks[f] ? tk.setAttribute("aria-current", "true") : tk.removeAttribute("aria-current")));   // (the other reel's too)
-    if (p) {
-      screen.href = `/${p.slug}`;
-      screen.setAttribute("aria-label", `Open ${p.title}`);
-      if (tickTitle.textContent !== p.name) {
-        const set = () => { tickIndex.textContent = pad(f + 1); tickTitle.textContent = p.name; tickKind.textContent = KINDS[p.kind] || p.kind; };
+    if (p || soon) {
+      // (work that's coming soon has no page: the picture opens nothing, and says it's coming soon where the kind goes)
+      const name = p ? p.name : shot.dataset.name, kind = p ? KINDS[p.kind] || p.kind : "Coming soon";
+      if (p) {
+        screen.href = `/${p.slug}`;
+        screen.setAttribute("aria-label", `Open ${p.title}`);
+      } else {
+        screen.removeAttribute("href");
+        screen.removeAttribute("aria-label");
+      }
+      if (tickTitle.textContent !== name || tickKind.textContent !== kind) {
+        const set = () => { tickIndex.textContent = pad(f + 1); tickTitle.textContent = name; tickKind.textContent = kind; };
         // the film that's up changes over with a small lift: out, then in under its new name
         if (reduceMotion || !introDone) set();
         else { tickNow.classList.add("swap"); setTimeout(() => { set(); tickNow.classList.remove("swap"); }, 180); }
@@ -157,7 +170,7 @@
   const step = (now) => {
     t += Math.min(now - last, 100);   // a dropped frame doesn't skip a still
     last = now;
-    if (t >= SHOT) show(at + 1);
+    if (t >= dwell()) show(at + 1);
     else fill();
     frame = requestAnimationFrame(step);
   };
@@ -192,10 +205,10 @@
     };
     sit();
     window.addEventListener("resize", sit);
-    const names = [...new Set($$(".tile").map((tl) => bySlug.get(tl.dataset.slug)?.stills[0]).filter(Boolean))];
+    const names = [...new Set($$(".tile").map((tl) => tl.dataset.still).filter(Boolean))];
     const imgs = names.map((n) => {
       const img = new Image();
-      img.src = `/media/stills/${n}.jpg`;
+      img.src = `/media/thumbs/${n}.jpg`;   // (the frame is small: each film's frame at its small size)
       img.alt = "";
       frame.appendChild(img);
       return img;
@@ -398,6 +411,7 @@
   $$(".tile").forEach((tile) => {
     if (reduceMotion) tile.classList.add("in");
     else reveal.observe(tile);
+    if (!tile.dataset.slug) return;   // (coming soon: it opens nothing)
     tile.addEventListener("click", (e) => {
       e.preventDefault();
       go(tile.dataset.slug);
@@ -570,7 +584,7 @@
   };
   if (!scrollLinked) layer.addEventListener("scroll", track, { passive: true });
   // the half that's switched on first, then the other: a film from the screen always has a place in the run
-  const order = () => [...groups.filter((g) => !g.hidden), ...groups.filter((g) => g.hidden)].flatMap((g) => $$(".tile", g).map((t) => t.dataset.slug));
+  const order = () => [...groups.filter((g) => !g.hidden), ...groups.filter((g) => g.hidden)].flatMap((g) => $$(".tile[data-slug]", g).map((t) => t.dataset.slug));
   const embed = ({ provider, id, hash }) => provider === "youtube"
     ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`
     : `https://player.vimeo.com/video/${id}?${hash ? `h=${hash}&` : ""}autoplay=1&title=0&byline=0&portrait=0&dnt=1&transparent=0`;
@@ -583,7 +597,8 @@
     // every picture is given its size, so each holds its space before it has loaded
     const pic = (j, alt, cls = "") => {
       const [w, h] = p.dims[j];
-      return `<img${cls && ` class="${cls}"`} src="/media/stills/${p.stills[j]}.jpg" width="${w}" height="${h}" alt="${alt}" decoding="async" />`;
+      const s = p.stills[j];
+      return `<img${cls && ` class="${cls}"`} src="/media/stills/${s}.jpg" srcset="/media/mid/${s}.jpg 1200w, /media/stills/${s}.jpg ${w}w" sizes="(max-width: 760px) 100vw, min(1240px, 92vw)" width="${w}" height="${h}" alt="${alt}" decoding="async" />`;
     };
     const player = $("#proj-player");
     player.classList.toggle("is-still", !p.video);

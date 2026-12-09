@@ -1,6 +1,26 @@
 {
   "narrative": [
     {
+      "title": "Carry With Both Hands",
+      "credit": "Dir. Tim Rogg",
+      "detail": "St Maur Pictures",
+      "kind": "Short",
+      "stills": [
+        "carry-with-both-hands-1",
+        "carry-with-both-hands-2",
+        "carry-with-both-hands-3",
+        "carry-with-both-hands-4",
+        "carry-with-both-hands-5",
+        "carry-with-both-hands-6",
+        "carry-with-both-hands-7"
+      ],
+      "tint": "#2b1c10",
+      "era": "contemporary",
+      "slug": "carry-with-both-hands",
+      "director": "Tim Rogg",
+      "production": "St Maur Pictures"
+    },
+    {
       "title": "If",
       "credit": "Dir. Cyrus Mirzashafa",
       "detail": "Starring Clive Russell · Thulsa Films",
@@ -10,11 +30,11 @@
         "id": "1088718265"
       },
       "stills": [
-        "iffilm-1",
-        "iffilm-2",
-        "iffilm-3",
-        "iffilm-4",
-        "iffilm-5"
+        "iffilm-c1",
+        "iffilm-c2",
+        "iffilm-c3",
+        "iffilm-c4",
+        "iffilm-c5"
       ],
       "tint": "#36200c",
       "era": "contemporary",
@@ -30,15 +50,12 @@
       "detail": "M & K",
       "kind": "Short",
       "stills": [
-        "vetala-1",
-        "vetala-2",
-        "vetala-3",
-        "vetala-4",
-        "vetala-5",
-        "vetala-6",
-        "vetala-7",
-        "vetala-8",
-        "vetala-9"
+        "vetala-c1",
+        "vetala-c2",
+        "vetala-c3",
+        "vetala-c4",
+        "vetala-c5",
+        "vetala-c6"
       ],
       "tint": "#292b16",
       "era": "contemporary",
@@ -58,11 +75,12 @@
         "hash": "97279ba9a1"
       },
       "stills": [
-        "operationdynamo-1",
-        "operationdynamo-2",
-        "operationdynamo-3",
-        "operationdynamo-4",
-        "operationdynamo-5"
+        "operationdynamo-c1",
+        "operationdynamo-c2",
+        "operationdynamo-c3",
+        "operationdynamo-c4",
+        "operationdynamo-c5",
+        "operationdynamo-c6"
       ],
       "tint": "#2e2013",
       "era": "period",
@@ -182,11 +200,6 @@
   ],
   "narrative_more": [
     [
-      "Carry With Both Hands",
-      "Feature",
-      "Tim Rogg / St Maur Pictures"
-    ],
-    [
       "Cynthia",
       "Short",
       "James Hood / Banshee"
@@ -230,11 +243,8 @@
         "hash": "ef3a99b161"
       },
       "stills": [
-        "66north-2",
-        "66north-1",
-        "66north-r1",
-        "66north-r2",
-        "66north-r3"
+        "66north-c1",
+        "66north-c2"
       ],
       "tint": "#07183a",
       "era": "contemporary",
@@ -254,7 +264,7 @@
         "id": "1189764769"
       },
       "stills": [
-        "johnsmiths-1",
+        "johnsmiths-c1",
         "johnsmiths-r1",
         "johnsmiths-r2",
         "johnsmiths-r3"
@@ -524,27 +534,27 @@
   "about": "Charlie Painter is a narrative features & shorts cinematographer, based in London, and a British Society of Cinematographers mentee.",
   "showcase": [
     {
+      "slug": "carry-with-both-hands",
+      "stills": [
+        "carry-with-both-hands-2"
+      ]
+    },
+    {
       "slug": "vetala",
       "stills": [
-        "vetala-9",
-        "vetala-3",
-        "vetala-4"
+        "vetala-c2"
       ]
     },
     {
       "slug": "operationdynamo",
       "stills": [
-        "operationdynamo-1",
-        "operationdynamo-5",
-        "operationdynamo-2"
+        "operationdynamo-c2"
       ]
     },
     {
       "slug": "iffilm",
       "stills": [
-        "iffilm-4",
-        "iffilm-3",
-        "iffilm-5"
+        "iffilm-c2"
       ]
     },
     {
@@ -596,17 +606,13 @@
     {
       "slug": "66north",
       "stills": [
-        "66north-2",
-        "66north-r2",
-        "66north-r1"
+        "66north-c1"
       ]
     },
     {
       "slug": "johnsmiths",
       "stills": [
-        "johnsmiths-1",
-        "johnsmiths-r2",
-        "johnsmiths-r3"
+        "johnsmiths-c1"
       ]
     },
     {
@@ -640,6 +646,18 @@
         "phox-r2",
         "phox-r3"
       ]
+    },
+    {
+      "slug": "coldhouse",
+      "stills": [
+        "coldhouse-1"
+      ]
+    },
+    {
+      "slug": "gordon-ramsay",
+      "stills": [
+        "gordon-ramsay-1"
+      ]
     }
   ],
   "press": [
@@ -655,16 +673,30 @@
   },
   "featured": {
     "narrative": [
-      "iffilm",
+      "carry-with-both-hands",
       "operationdynamo",
       "vetala",
-      "flush"
+      "iffilm"
     ],
     "commercial": [
       "66north",
       "johnsmiths",
-      "aberfeldy",
-      "vision-pro"
+      "coldhouse",
+      "gordon-ramsay"
     ]
-  }
+  },
+  "soon": [
+    {
+      "slug": "coldhouse",
+      "title": "Coldhouse",
+      "group": "commercial",
+      "still": "coldhouse-1"
+    },
+    {
+      "slug": "gordon-ramsay",
+      "title": "Gordon Ramsay",
+      "group": "commercial",
+      "still": "gordon-ramsay-1"
+    }
+  ]
 }
