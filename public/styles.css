@@ -178,6 +178,11 @@ i { font-style: normal; }
   .hd-row::after { bottom: -1px; }
   .hd-key { display: block; color: var(--dim); }
   .hd-row .toggle { justify-self: start; margin: 4px 0 4px -4px; }
+  /* (the switch closes the table without a rule under it: it has room to sit clear of the line above, and its foot
+     sits where that rule was, level with the foot of his name) */
+  .hd-work::after { content: none; }
+  .hd-work .toggle { margin: 8px 0 0 -4px; }
+  .hd-work .hd-key { margin-top: 8px; }   /* (level with the switch's words) */
 }
 @media (min-width: 901px) { :root { --foot: calc(max(var(--name) * .84, 128px) + clamp(16px, 2.4svh, 28px)); } }   /* (the table is taller than his name on a short screen) */
 @media (min-width: 1281px) { .hero-details { grid-column: 10 / -1; } }
