@@ -84,8 +84,8 @@
      for each film that fills while its stills are up; click one to go to that film, click the picture to open it. It
      rests while it's covered, while a film is open, and while the page is hidden
      ====================================================================== */
-  const SHOT = 2400;   // how long each still is up, where a film has several
-  const ALONE = 5200;  // and where it has the one
+  const SHOT = 2160;   // how long each still is up, where a film has several
+  const ALONE = 4680;  // and where it has the one
   const allTicks = $$(".tick"), tickNow = $("#ticker"), tickIndex = $("#ticker-index"), tickTitle = $("#ticker-title"), tickKind = $("#ticker-kind");
   let reelGroup = shots[0].dataset.group, ticks, segs, runs;
   // the dashes for the reel that's showing, and each film's stills in it
@@ -277,9 +277,10 @@
      ====================================================================== */
   const shade = $(".hero-shade"), heroTop = $(".hero-top"), mark = $(".mark", bar);
   const carried = $("#work-switch"), switchSlot = $(".hero-foot .toggle");
-  // how far the page travels before it covers the screen (span) and before it's under the header (travel): measured,
-  // not read on every scroll
-  let span = 1, travel = 1;
+  const phone = window.matchMedia("(max-width: 760px)");
+  // how far the page travels before it covers the screen (span), before it's under the header (travel), and before it
+  // has covered the first screen's switch (away): measured, not read on every scroll
+  let span = 1, travel = 1, away = 1;
   const seat = () => {
     const h = hero.getBoundingClientRect(), b = bar.getBoundingClientRect();
     const n0 = nameSlot.getBoundingClientRect(), n1 = mark.getBoundingClientRect();
@@ -295,9 +296,9 @@
   // the first screen (till then it waits there), how far before it holds under the header, and how far across
   const carry = () => {
     html.classList.remove("carries");
-    // (otherwise the first screen keeps its own switch; and where the first screen has none — a phone, an upright
-    // window — the works' switch is simply where it is)
-    if (!scrollLinked || !switchSlot.getClientRects().length) return;
+    // (otherwise the first screen keeps its own switch, which the page covers; on a phone the works' switch then
+    // rises at the foot of the screen instead: styles.css)
+    if (!scrollLinked || phone.matches || !switchSlot.getClientRects().length) return;
     html.classList.add("measuring");   // (the switch where it rests in the page)
     const a = switchSlot.getBoundingClientRect(), b = $(".toggle", carried).getBoundingClientRect();
     // (measured from the line the switch rides on, and from its place less whatever it's shifted by while coming in)
@@ -313,6 +314,8 @@
   const measure = () => {
     span = Math.max(1, hero.offsetHeight);
     travel = Math.max(1, span - bar.offsetHeight);
+    const sw = switchSlot.getBoundingClientRect(), h = hero.getBoundingClientRect();
+    away = span - (sw.top - h.top + sw.height / 2);   // (the page's top edge is then halfway over it)
     seat();
     carry();
   };
@@ -326,6 +329,7 @@
     bar.classList.toggle("is-docking", p > 0.99);   // the small name can be reached once it's there
     bar.classList.toggle("is-solid", y >= travel - 0.5);
     heroTop.classList.toggle("is-gone", p > 0.8);   // (the film's line can't be reached once it's faded away)
+    html.classList.toggle("switch-away", y > away);  // (the first screen's switch is covered: on a phone the works' one takes over)
     hero.classList.toggle("is-leaving", y > 4);     // (View film goes at once: his name is about to cross its corner)
     if ((c >= 0.999) !== covered) {
       covered = c >= 0.999;

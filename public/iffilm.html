@@ -21,10 +21,11 @@
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <!-- type as on Painter.Studio: Helvetica Neue where the device has it, Inter Tight where it doesn't (and for the small labels) -->
+  <!-- type: Libertinus Serif (Charlie's) for the titles of the films, the headings, the about line and the press; Helvetica
+       Neue where the device has it, Inter Tight where it doesn't (and for the small labels), for his name and the rest -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Libertinus+Serif&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
   <script>
     (function () {
@@ -66,22 +67,21 @@
     </nav>
   </header>
 
-  <!-- THE FIRST SCREEN, on one grid. Top left, on one line level with the places to go: the number of the film that's
-       up, a thin line for each film that fills while its stills play, then its name and what it is. Under that the
-       stills from the work, three from each film, each at its own shape (none is cropped), still, one dissolving
-       into the next; View film comes up at the picture's foot while the pointer is on it (click the picture and that film opens). Under the
-       picture, his name, large, at the left, and at the right a small table of details: what he does, where he's
-       based, and the narrative / commercial switch (on a phone, and in any upright window, the first screen is only as
-       tall as it needs and the selected works start under it: their switch is the one in view, so the details don't carry one). (The name seen there is the header's, laid over this one: this
-       one keeps its place, and is what shows before the script has run.) It all comes in piece by piece as the page
-       opens. Pinned; the page slides up over it. (Every arrow carries &#xFE0E;, which keeps it a plain arrow: phones otherwise draw it as an emoji.) (It
-       isn't given the name "top" that the links back up use: a pinned thing is always "in view", so a link to it goes
-       nowhere; with nothing of that name, #top is the top of the page) -->
+  <!-- THE FIRST SCREEN. Top left, on one line level with the places to go: the number of the film that's up, a thin
+       line for each film that fills while its stills play, then its name and what it is. Under that the stills from
+       the work, each at its own shape (none is cropped), in the middle, one dissolving into the next; View film comes
+       up in the picture's top corner while the pointer is on it (click the picture and that film opens). His name,
+       large, at the left, runs over the foot of the picture; under it what he does, and the narrative / commercial
+       switch (the same on a phone). (The name seen there is the header's, laid over this one: this one keeps its
+       place, and is what shows before the script has run.) It all comes in piece by piece as the page opens. Pinned;
+       the page slides up over it. (Every arrow carries &#xFE0E;, which keeps it a plain arrow: phones otherwise draw
+       it as an emoji.) (It isn't given the name "top" that the links back up use: a pinned thing is always "in view",
+       so a link to it goes nowhere; with nothing of that name, #top is the top of the page) -->
   <section class="hero" aria-label="Selected stills">
     <div class="hero-top">
       <div class="reel-now label" id="ticker">
         <span class="reel-index" id="ticker-index">01</span>
-        <ol class="ticker-list" aria-label="Films"><li><button class="tick" data-slug="carry-with-both-hands" data-group="narrative" aria-current="true"><span class="seg"><i></i></span><span class="tick-name">Carry With Both Hands</span></button></li><li><button class="tick" data-slug="operationdynamo" data-group="narrative"><span class="seg"><i></i></span><span class="tick-name">Operation Dynamo</span></button></li><li><button class="tick" data-slug="vetala" data-group="narrative"><span class="seg"><i></i></span><span class="tick-name">Vetala</span></button></li><li><button class="tick" data-slug="iffilm" data-group="narrative"><span class="seg"><i></i></span><span class="tick-name">If</span></button></li><li hidden><button class="tick" data-slug="66north" data-group="commercial"><span class="seg"><i></i></span><span class="tick-name">66°North</span></button></li><li hidden><button class="tick" data-slug="johnsmiths" data-group="commercial"><span class="seg"><i></i></span><span class="tick-name">John Smith’s</span></button></li><li hidden><button class="tick" data-slug="coldhouse" data-group="commercial"><span class="seg"><i></i></span><span class="tick-name">Coldhouse</span></button></li><li hidden><button class="tick" data-slug="gordon-ramsay" data-group="commercial"><span class="seg"><i></i></span><span class="tick-name">Gordon Ramsay</span></button></li></ol>
+        <ol class="ticker-list" aria-label="Films"><li><button class="tick" data-slug="carry-with-both-hands" data-group="narrative" aria-current="true"><span class="seg"><i></i></span><span class="tick-name">Carry With Both Hands</span></button></li><li><button class="tick" data-slug="operationdynamo" data-group="narrative"><span class="seg"><i></i></span><span class="tick-name">Operation Dynamo</span></button></li><li><button class="tick" data-slug="vetala" data-group="narrative"><span class="seg"><i></i></span><span class="tick-name">Vetala</span></button></li><li><button class="tick" data-slug="iffilm" data-group="narrative"><span class="seg"><i></i></span><span class="tick-name">If</span></button></li><li hidden><button class="tick" data-slug="66north" data-group="commercial"><span class="seg"><i></i></span><span class="tick-name">66°North</span></button></li><li hidden><button class="tick" data-slug="johnsmiths" data-group="commercial"><span class="seg"><i></i></span><span class="tick-name">John Smith’s</span></button></li><li hidden><button class="tick" data-slug="coldhouse" data-group="commercial"><span class="seg"><i></i></span><span class="tick-name">Coldhouse – Mountaineering Documentary</span></button></li><li hidden><button class="tick" data-slug="gordon-ramsay" data-group="commercial"><span class="seg"><i></i></span><span class="tick-name">Gordon Ramsay – BBC Good Food</span></button></li></ol>
         <span class="reel-title" id="ticker-title">Carry With Both Hands</span>
         <span class="ticker-kind" id="ticker-kind">Short film</span>
       </div>
@@ -95,26 +95,23 @@
           <img data-src="/media/stills/iffilm-c2.jpg" data-srcset="/media/mid/iffilm-c2.jpg 1200w, /media/stills/iffilm-c2.jpg 2400w" sizes="100vw" alt="" data-slug="iffilm" data-group="narrative" decoding="async" draggable="false" style="--a: 2.3506" />
           <img data-src="/media/stills/66north-c1.jpg" data-srcset="/media/mid/66north-c1.jpg 1200w, /media/stills/66north-c1.jpg 2400w" sizes="100vw" alt="" data-slug="66north" data-group="commercial" decoding="async" draggable="false" style="--a: 2.2388" />
           <img data-src="/media/stills/johnsmiths-c1.jpg" data-srcset="/media/mid/johnsmiths-c1.jpg 1200w, /media/stills/johnsmiths-c1.jpg 2400w" sizes="100vw" alt="" data-slug="johnsmiths" data-group="commercial" decoding="async" draggable="false" style="--a: 1.7131" />
-          <img data-src="/media/stills/coldhouse-1.jpg" data-srcset="/media/mid/coldhouse-1.jpg 1200w, /media/stills/coldhouse-1.jpg 2400w" sizes="100vw" alt="" data-slug="coldhouse" data-group="commercial" data-soon data-name="Coldhouse" decoding="async" draggable="false" style="--a: 1.8957" />
-          <img data-src="/media/stills/gordon-ramsay-1.jpg" data-srcset="/media/mid/gordon-ramsay-1.jpg 1200w, /media/stills/gordon-ramsay-1.jpg 2400w" sizes="100vw" alt="" data-slug="gordon-ramsay" data-group="commercial" data-soon data-name="Gordon Ramsay" decoding="async" draggable="false" style="--a: 1.7778" />
+          <img data-src="/media/stills/coldhouse-cover.jpg" data-srcset="/media/mid/coldhouse-cover.jpg 1200w, /media/stills/coldhouse-cover.jpg 2400w" sizes="100vw" alt="" data-slug="coldhouse" data-group="commercial" data-soon data-name="Coldhouse – Mountaineering Documentary" decoding="async" draggable="false" style="--a: 1.8957" />
+          <img data-src="/media/stills/gordon-ramsay-1.jpg" data-srcset="/media/mid/gordon-ramsay-1.jpg 1200w, /media/stills/gordon-ramsay-1.jpg 2400w" sizes="100vw" alt="" data-slug="gordon-ramsay" data-group="commercial" data-soon data-name="Gordon Ramsay – BBC Good Food" decoding="async" draggable="false" style="--a: 1.7778" />
         </span>
-        <span class="view-film label" aria-hidden="true">View film ↘&#xFE0E;</span>
+        <span class="view-film label" aria-hidden="true">View film ↗&#xFE0E;</span>
       </a>
     </div>
     <div class="hero-foot">
       <h1 class="hero-name" id="hero-name" aria-label="Charlie Painter"><span aria-hidden="true">Ch<span class="k-a">a</span><span class="k-rl">r</span>lie P<span class="k-a">a</span>inter</span></h1>
-      <div class="hero-details">
-        <p class="hd-row"><span class="hd-key label" aria-hidden="true">Role</span><span class="hero-role">Director of Photography</span></p>
-        <p class="hd-row hd-based"><span class="hd-key label" aria-hidden="true">Based</span><span>London, UK</span></p>
-        <div class="hd-row hd-work"><span class="hd-key label" aria-hidden="true">Work</span><div class="toggle label" role="radiogroup" aria-label="Work"><span class="thumb" aria-hidden="true"></span><button class="opt" role="radio" aria-checked="true" data-group="narrative">Narrative</button><button class="opt" role="radio" aria-checked="false" tabindex="-1" data-group="commercial">Commercial</button></div></div>
-      </div>
+      <p class="hero-role">Director of Photography</p>
+      <div class="hero-switch"><div class="toggle label" role="radiogroup" aria-label="Work"><span class="thumb" aria-hidden="true"></span><button class="opt" role="radio" aria-checked="true" data-group="narrative">Narrative</button><button class="opt" role="radio" aria-checked="false" tabindex="-1" data-group="commercial">Commercial</button></div></div>
     </div>
     <span class="hero-shade" aria-hidden="true"></span>
   </section>
 
   <main class="page">
     <!-- SELECTED WORKS: four films for whichever half the switch is on, each named under its picture. The switch is
-         here on the works' top line, at the other end from the heading: it goes up with the page, holds under the
+         here at the left of the works' top line (the heading at the right): it goes up with the page, holds under the
          header while these go by, and leaves with them. (Where the browser can, it's the one seen on the first
          screen too, waiting there to be picked up: styles.css) -->
     <section class="work" id="work" aria-labelledby="work-title">
@@ -125,41 +122,41 @@
       <div class="groups" id="groups">
       <section class="group" data-group="narrative" aria-label="Narrative">
         <div class="grid">
-        <article class="tile" data-slug="carry-with-both-hands" data-still="carry-with-both-hands-1">
-          <div class="tile-pic"><img src="/media/stills/carry-with-both-hands-1.jpg" srcset="/media/mid/carry-with-both-hands-1.jpg 1200w, /media/stills/carry-with-both-hands-1.jpg 2400w" sizes="(max-width: 760px) calc(100vw - 32px), 50vw" alt="" loading="eager" decoding="async" draggable="false" /><span class="tile-view label" aria-hidden="true">View film ↘&#xFE0E;</span></div>
-          <div class="tile-cap"><h3 class="tile-title label"><a href="/carry-with-both-hands">Carry With Both Hands</a></h3><p class="tile-credit">Tim Rogg / St Maur Pictures</p></div>
+        <article class="tile" data-slug="iffilm" data-still="iffilm-c1">
+          <div class="tile-pic"><img src="/media/stills/iffilm-c1.jpg" srcset="/media/mid/iffilm-c1.jpg 1200w, /media/stills/iffilm-c1.jpg 2400w" sizes="(max-width: 760px) calc(100vw - 32px), 50vw" alt="" loading="eager" decoding="async" draggable="false" /><span class="tile-view label" aria-hidden="true">View film ↗&#xFE0E;</span></div>
+          <div class="tile-cap"><h3 class="tile-title"><a href="/iffilm">If</a></h3><p class="tile-credit">Best Cinematography – SSIFF</p></div>
         </article>
         <article class="tile" data-slug="operationdynamo" data-still="operationdynamo-c1">
-          <div class="tile-pic"><img src="/media/stills/operationdynamo-c1.jpg" srcset="/media/mid/operationdynamo-c1.jpg 1200w, /media/stills/operationdynamo-c1.jpg 2400w" sizes="(max-width: 760px) calc(100vw - 32px), 50vw" alt="" loading="eager" decoding="async" draggable="false" /><span class="tile-view label" aria-hidden="true">View film ↘&#xFE0E;</span></div>
-          <div class="tile-cap"><h3 class="tile-title label"><a href="/operationdynamo">Operation Dynamo</a></h3><p class="tile-credit">Best Film – CSFF</p></div>
+          <div class="tile-pic"><img src="/media/stills/operationdynamo-c1.jpg" srcset="/media/mid/operationdynamo-c1.jpg 1200w, /media/stills/operationdynamo-c1.jpg 2400w" sizes="(max-width: 760px) calc(100vw - 32px), 50vw" alt="" loading="eager" decoding="async" draggable="false" /><span class="tile-view label" aria-hidden="true">View film ↗&#xFE0E;</span></div>
+          <div class="tile-cap"><h3 class="tile-title"><a href="/operationdynamo">Operation Dynamo</a></h3><p class="tile-credit">Best Film – CSFF</p></div>
         </article>
         <article class="tile" data-slug="vetala" data-still="vetala-c1">
-          <div class="tile-pic"><img src="/media/stills/vetala-c1.jpg" srcset="/media/mid/vetala-c1.jpg 1200w, /media/stills/vetala-c1.jpg 2400w" sizes="(max-width: 760px) calc(100vw - 32px), 50vw" alt="" loading="lazy" decoding="async" draggable="false" /><span class="tile-view label" aria-hidden="true">View film ↘&#xFE0E;</span></div>
-          <div class="tile-cap"><h3 class="tile-title label"><a href="/vetala">Vetala</a></h3><p class="tile-credit">Best Cinematography – SSIFF</p></div>
+          <div class="tile-pic"><img src="/media/stills/vetala-c1.jpg" srcset="/media/mid/vetala-c1.jpg 1200w, /media/stills/vetala-c1.jpg 2400w" sizes="(max-width: 760px) calc(100vw - 32px), 50vw" alt="" loading="lazy" decoding="async" draggable="false" /><span class="tile-view label" aria-hidden="true">View film ↗&#xFE0E;</span></div>
+          <div class="tile-cap"><h3 class="tile-title"><a href="/vetala">Vetala</a></h3><p class="tile-credit">Best Film – LakeCity</p></div>
         </article>
-        <article class="tile" data-slug="iffilm" data-still="iffilm-c1">
-          <div class="tile-pic"><img src="/media/stills/iffilm-c1.jpg" srcset="/media/mid/iffilm-c1.jpg 1200w, /media/stills/iffilm-c1.jpg 2400w" sizes="(max-width: 760px) calc(100vw - 32px), 50vw" alt="" loading="lazy" decoding="async" draggable="false" /><span class="tile-view label" aria-hidden="true">View film ↘&#xFE0E;</span></div>
-          <div class="tile-cap"><h3 class="tile-title label"><a href="/iffilm">If</a></h3><p class="tile-credit">Best Cinematography – SSIFF</p></div>
+        <article class="tile" data-slug="carry-with-both-hands" data-still="carry-with-both-hands-1">
+          <div class="tile-pic"><img src="/media/stills/carry-with-both-hands-1.jpg" srcset="/media/mid/carry-with-both-hands-1.jpg 1200w, /media/stills/carry-with-both-hands-1.jpg 2400w" sizes="(max-width: 760px) calc(100vw - 32px), 50vw" alt="" loading="lazy" decoding="async" draggable="false" /><span class="tile-view label" aria-hidden="true">View film ↗&#xFE0E;</span></div>
+          <div class="tile-cap"><h3 class="tile-title"><a href="/carry-with-both-hands">Carry With Both Hands</a></h3><p class="tile-credit">Winner – Changing Perspectives</p></div>
         </article>
         </div>
       </section>
       <section class="group" data-group="commercial" aria-label="Commercial" hidden>
         <div class="grid">
-        <article class="tile" data-slug="66north" data-still="66north-c1">
-          <div class="tile-pic"><img src="/media/stills/66north-c1.jpg" srcset="/media/mid/66north-c1.jpg 1200w, /media/stills/66north-c1.jpg 2400w" sizes="(max-width: 760px) calc(100vw - 32px), 50vw" alt="" loading="lazy" decoding="async" draggable="false" /><span class="tile-view label" aria-hidden="true">View film ↘&#xFE0E;</span></div>
-          <div class="tile-cap"><h3 class="tile-title label"><a href="/66north">66°North ‘Calming the Storm’</a></h3><p class="tile-credit">Dann Emmons / One Thousand Eyes</p></div>
+        <article class="tile" data-slug="66north" data-still="66north-c2">
+          <div class="tile-pic"><img src="/media/stills/66north-c2.jpg" srcset="/media/mid/66north-c2.jpg 1200w, /media/stills/66north-c2.jpg 2400w" sizes="(max-width: 760px) calc(100vw - 32px), 50vw" alt="" loading="lazy" decoding="async" draggable="false" /><span class="tile-view label" aria-hidden="true">View film ↗&#xFE0E;</span></div>
+          <div class="tile-cap"><h3 class="tile-title"><a href="/66north">66°North ‘Calming the Storm’</a></h3><p class="tile-credit">Dann Emmons / One Thousand Eyes</p></div>
         </article>
         <article class="tile" data-slug="johnsmiths" data-still="johnsmiths-c1">
-          <div class="tile-pic"><img src="/media/stills/johnsmiths-c1.jpg" srcset="/media/mid/johnsmiths-c1.jpg 1200w, /media/stills/johnsmiths-c1.jpg 2400w" sizes="(max-width: 760px) calc(100vw - 32px), 50vw" alt="" loading="lazy" decoding="async" draggable="false" /><span class="tile-view label" aria-hidden="true">View film ↘&#xFE0E;</span></div>
-          <div class="tile-cap"><h3 class="tile-title label"><a href="/johnsmiths">John Smith’s ‘Traditions’</a></h3><p class="tile-credit">Dann Emmons / One Thousand Eyes</p></div>
+          <div class="tile-pic"><img src="/media/stills/johnsmiths-c1.jpg" srcset="/media/mid/johnsmiths-c1.jpg 1200w, /media/stills/johnsmiths-c1.jpg 2400w" sizes="(max-width: 760px) calc(100vw - 32px), 50vw" alt="" loading="lazy" decoding="async" draggable="false" /><span class="tile-view label" aria-hidden="true">View film ↗&#xFE0E;</span></div>
+          <div class="tile-cap"><h3 class="tile-title"><a href="/johnsmiths">John Smith’s ‘Traditions’</a></h3><p class="tile-credit">Dann Emmons / One Thousand Eyes</p></div>
         </article>
-        <article class="tile is-soon" data-still="coldhouse-1">
-          <div class="tile-pic"><img src="/media/stills/coldhouse-1.jpg" srcset="/media/mid/coldhouse-1.jpg 1200w, /media/stills/coldhouse-1.jpg 2400w" sizes="(max-width: 760px) calc(100vw - 32px), 50vw" alt="" loading="lazy" decoding="async" draggable="false" /></div>
-          <div class="tile-cap"><h3 class="tile-title label">Coldhouse</h3><p class="tile-credit">Coming soon</p></div>
+        <article class="tile is-soon" data-still="coldhouse-cover">
+          <div class="tile-pic"><img src="/media/stills/coldhouse-cover.jpg" srcset="/media/mid/coldhouse-cover.jpg 1200w, /media/stills/coldhouse-cover.jpg 2400w" sizes="(max-width: 760px) calc(100vw - 32px), 50vw" alt="" loading="lazy" decoding="async" draggable="false" /></div>
+          <div class="tile-cap"><h3 class="tile-title">Coldhouse – Mountaineering Documentary</h3><p class="tile-credit">Coming soon</p></div>
         </article>
         <article class="tile is-soon" data-still="gordon-ramsay-1">
           <div class="tile-pic"><img src="/media/stills/gordon-ramsay-1.jpg" srcset="/media/mid/gordon-ramsay-1.jpg 1200w, /media/stills/gordon-ramsay-1.jpg 2400w" sizes="(max-width: 760px) calc(100vw - 32px), 50vw" alt="" loading="lazy" decoding="async" draggable="false" /></div>
-          <div class="tile-cap"><h3 class="tile-title label">Gordon Ramsay</h3><p class="tile-credit">Coming soon</p></div>
+          <div class="tile-cap"><h3 class="tile-title">Gordon Ramsay – BBC Good Food</h3><p class="tile-credit">Coming soon</p></div>
         </article>
         </div>
       </section>
@@ -183,41 +180,39 @@
           <li class="cv-film"><a class="cv-row" href="/iffilm"><span class="cv-go" aria-hidden="true">→&#xFE0E;</span><span class="cv-t">If (Starring Clive Russell)</span><span class="cv-c">Cyrus Mirzashafa / Thulsa Films</span></a></li>
           <li class="cv-film"><a class="cv-row" href="/vetala"><span class="cv-go" aria-hidden="true">→&#xFE0E;</span><span class="cv-t">Vetala</span><span class="cv-c">Ajit Mann / M &amp; K</span></a></li>
           <li class="cv-film"><a class="cv-row" href="/operationdynamo"><span class="cv-go" aria-hidden="true">→&#xFE0E;</span><span class="cv-t">Operation Dynamo</span><span class="cv-c">George Rowlands / CPC</span></a></li>
-          <li class="cv-film"><a class="cv-row" href="/flush"><span class="cv-go" aria-hidden="true">→&#xFE0E;</span><span class="cv-t">Flush!</span><span class="cv-c">Nico Bourgeais / Fusion Alpha</span></a></li>
-          <li class="cv-film"><a class="cv-row" href="/invitrofelicitas"><span class="cv-go" aria-hidden="true">→&#xFE0E;</span><span class="cv-t">In Vitro Felicitas</span><span class="cv-c">Cyrus Mirzashafa / Thulsa Films</span></a></li>
+          <li><span class="cv-t">Flush!</span><span class="cv-c">Nico Bourgeais / Fusion Alpha</span></li>
+          <li><span class="cv-t">In Vitro Felicitas</span><span class="cv-c">Cyrus Mirzashafa / Thulsa Films</span></li>
           <li><span class="cv-t">Mired</span><span class="cv-c">James Hood / Banshee</span></li>
-          <li class="cv-film"><a class="cv-row" href="/moal"><span class="cv-go" aria-hidden="true">→&#xFE0E;</span><span class="cv-t">Memories of a Life</span><span class="cv-c">Ellie Hague / Thulsa Films</span></a></li>
+          <li><span class="cv-t">Memories of a Life</span><span class="cv-c">Ellie Hague / Thulsa Films</span></li>
           <li><span class="cv-t">Dukh</span><span class="cv-c">Ajit Mann / M &amp; K</span></li>
-          <li class="cv-film"><a class="cv-row" href="/brownies-or-ice-cream"><span class="cv-go" aria-hidden="true">→&#xFE0E;</span><span class="cv-t">Brownies or Ice Cream?</span><span class="cv-c">Stefan Poelman / Pink Momentum</span></a></li>
+          <li><span class="cv-t">Brownies or Ice Cream?</span><span class="cv-c">Stefan Poelman / Pink Momentum</span></li>
           <li><span class="cv-t">What Could’ve Been?</span><span class="cv-c">Niamh Ennis / CPC</span></li>
           <li><span class="cv-t">Would Smith?</span><span class="cv-c">Matty Mahoney / Mohawk</span></li>
-          <li class="cv-film"><a class="cv-row" href="/confess"><span class="cv-go" aria-hidden="true">→&#xFE0E;</span><span class="cv-t">Confess</span><span class="cv-c">Ajit Mann / M &amp; K</span></a></li>
+          <li><span class="cv-t">Confess</span><span class="cv-c">Ajit Mann / M &amp; K</span></li>
         </ul>
       </div>
       <div class="cv-block">
         <h3 class="label">Commercial</h3>
         <ul class="cv-list rv-stagger">
+          <li><span class="cv-t">Gordon Ramsay – BBC Good Food</span><span class="cv-c">Dan Rafei / Objekt</span></li>
+          <li><span class="cv-t">Upcoming Mountaineering Documentary</span><span class="cv-c">Matt Pycroft / Coldhouse</span></li>
           <li class="cv-film"><a class="cv-row" href="/66north"><span class="cv-go" aria-hidden="true">→&#xFE0E;</span><span class="cv-t">66°North</span><span class="cv-c">Dann Emmons / One Thousand Eyes</span></a></li>
           <li class="cv-film"><a class="cv-row" href="/johnsmiths"><span class="cv-go" aria-hidden="true">→&#xFE0E;</span><span class="cv-t">John Smith’s</span><span class="cv-c">Dann Emmons / One Thousand Eyes</span></a></li>
-          <li class="cv-film"><a class="cv-row" href="/aberfeldy"><span class="cv-go" aria-hidden="true">→&#xFE0E;</span><span class="cv-t">Aberfeldy</span><span class="cv-c">Jess Leuty / CPC</span></a></li>
-          <li class="cv-film"><a class="cv-row" href="/vision-pro"><span class="cv-go" aria-hidden="true">→&#xFE0E;</span><span class="cv-t">Vision Pro</span><span class="cv-c">Nico Bourgeais / CPC</span></a></li>
-          <li><span class="cv-t">Mars</span><span class="cv-c"></span></li>
-          <li><span class="cv-t">Peroni</span><span class="cv-c"></span></li>
-          <li class="cv-film"><a class="cv-row" href="/london-jazz-festival"><span class="cv-go" aria-hidden="true">→&#xFE0E;</span><span class="cv-t">LJF 25</span><span class="cv-c">Lauren Smith / Serious Music</span></a></li>
-          <li><span class="cv-t">Serious Music</span><span class="cv-c"></span></li>
-          <li><span class="cv-t">Elizabeth Day</span><span class="cv-c"></span></li>
-          <li><span class="cv-t">NAQ Music</span><span class="cv-c"></span></li>
-          <li class="cv-film"><a class="cv-row" href="/phox-water"><span class="cv-go" aria-hidden="true">→&#xFE0E;</span><span class="cv-t">Phox Water</span><span class="cv-c"></span></a></li>
+          <li><span class="cv-t">Aberfeldy</span><span class="cv-c">Jess Leuty / CPC</span></li>
+          <li><span class="cv-t">Vision Pro</span><span class="cv-c">Nico Bourgeais / CPC</span></li>
+          <li><span class="cv-t">Peroni – Taste of Italy</span><span class="cv-c"></span></li>
+          <li><span class="cv-t">LJF 25</span><span class="cv-c">Lauren Smith / Serious Music</span></li>
+          <li><span class="cv-t">Phox Water</span><span class="cv-c"></span></li>
         </ul>
       </div>
       <div class="cv-block">
         <h3 class="label">Awards</h3>
         <ul class="cv-list awards rv-stagger">
-          <li><span class="label">Winner</span><span class="cv-t">Best Cinematography</span><span class="cv-c">SSIFF 2025</span></li>
-          <li><span class="label">Nominee</span><span class="cv-t">Best Cinematography</span><span class="cv-c">YETI Film Fest</span></li>
-          <li><span class="label">Winner</span><span class="cv-t">Best Film</span><span class="cv-c">LakeCity</span></li>
-          <li><span class="label">Winner</span><span class="cv-t">Best Film</span><span class="cv-c">Cambridge Short Film Festival</span></li>
-          <li><span class="label">Winner</span><span class="cv-t">Best Drama</span><span class="cv-c">Arena 51 Film Festival</span></li>
+          <li><span class="label">Winner</span><span class="cv-t">Best Cinematography</span><span class="cv-c">If / SSIFF 2025</span></li>
+          <li><span class="label">Nominee</span><span class="cv-t">Best Cinematography</span><span class="cv-c">If / YETI Film Fest</span></li>
+          <li><span class="label">Winner</span><span class="cv-t">Best Film</span><span class="cv-c">Vetala / LakeCity</span></li>
+          <li><span class="label">Winner</span><span class="cv-t">Best Film</span><span class="cv-c">Operation Dynamo / Cambridge Short Film Festival</span></li>
+          <li><span class="label">Winner</span><span class="cv-t">Best Drama</span><span class="cv-c">Operation Dynamo / Arena 51 Film Festival</span></li>
         </ul>
       </div>
     </section>
@@ -237,7 +232,7 @@
             </nav>
           </div>
         </div>
-        <figure class="portrait rv-img"><img src="/media/portrait.jpg" alt="Charlie Painter at the camera" loading="lazy" decoding="async" /></figure>
+        <figure class="portrait rv-img"><img src="/media/portrait-2.jpg" alt="Charlie Painter at the camera" loading="lazy" decoding="async" /></figure>
       </div>
     </section>
 
@@ -282,7 +277,7 @@
     </div>
   </div>
 
-  <script>window.PROJECTS = [{"slug": "carry-with-both-hands", "group": "narrative", "title": "Carry With Both Hands", "name": "Carry With Both Hands", "kind": "Short", "note": "", "accolade": "", "director": "Tim Rogg", "production": "St Maur Pictures", "video": null, "stills": ["carry-with-both-hands-1", "carry-with-both-hands-2", "carry-with-both-hands-3", "carry-with-both-hands-4", "carry-with-both-hands-5", "carry-with-both-hands-6", "carry-with-both-hands-7"], "dims": [[2400, 1000], [2400, 1000], [2400, 1000], [2400, 1000], [2400, 1000], [2400, 1000], [2400, 1000]]}, {"slug": "iffilm", "group": "narrative", "title": "If", "name": "If", "kind": "Short", "note": "Starring Clive Russell", "accolade": "Best Cinematography – SSIFF", "director": "Cyrus Mirzashafa", "production": "Thulsa Films", "video": {"provider": "vimeo", "id": "1088718265"}, "stills": ["iffilm-c1", "iffilm-c2", "iffilm-c3", "iffilm-c4", "iffilm-c5"], "dims": [[2400, 1020], [2400, 1021], [2400, 1021], [2400, 1021], [2400, 1021]]}, {"slug": "vetala", "group": "narrative", "title": "Vetala", "name": "Vetala", "kind": "Short", "note": "", "accolade": "Best Cinematography – SSIFF", "director": "Ajit Mann", "production": "M & K", "video": null, "stills": ["vetala-c1", "vetala-c2", "vetala-c3", "vetala-c4", "vetala-c5", "vetala-c6"], "dims": [[2400, 1000], [2400, 1000], [2400, 1000], [2400, 1000], [2400, 1000], [2400, 1000]]}, {"slug": "operationdynamo", "group": "narrative", "title": "Operation Dynamo", "name": "Operation Dynamo", "kind": "Short", "note": "", "accolade": "Best Film – CSFF", "director": "George Rowlands", "production": "CPC", "video": {"provider": "vimeo", "id": "1126894625", "hash": "97279ba9a1"}, "stills": ["operationdynamo-c1", "operationdynamo-c2", "operationdynamo-c3", "operationdynamo-c4", "operationdynamo-c5", "operationdynamo-c6"], "dims": [[2400, 1266], [2400, 1266], [2400, 1266], [2400, 1266], [2400, 1266], [2400, 1266]]}, {"slug": "accomplice", "group": "narrative", "title": "Accomplice", "name": "Accomplice", "kind": "Short", "note": "", "accolade": "", "director": "Dominic Fraser", "production": "CPC", "video": null, "stills": ["accomplice-1", "accomplice-2", "accomplice-3", "accomplice-4", "accomplice-5", "accomplice-6"], "dims": [[1600, 600], [1600, 600], [1600, 600], [1600, 600], [1600, 600], [1600, 600]]}, {"slug": "flush", "group": "narrative", "title": "Flush!", "name": "Flush!", "kind": "Short", "note": "", "accolade": "", "director": "Nico Bourgeais", "production": "Fusion Alpha", "video": {"provider": "vimeo", "id": "1133511001", "hash": "98df98088f"}, "stills": ["flush-1", "flush-2", "flush-3", "flush-4", "flush-5"], "dims": [[1600, 676], [1600, 676], [1600, 676], [1600, 676], [1600, 676]]}, {"slug": "invitrofelicitas", "group": "narrative", "title": "In Vitro Felicitas", "name": "In Vitro Felicitas", "kind": "Short", "note": "", "accolade": "", "director": "Cyrus Mirzashafa", "production": "Thulsa Films", "video": null, "stills": ["invitrofelicitas-1"], "dims": [[1600, 600]]}, {"slug": "confess", "group": "narrative", "title": "Confess", "name": "Confess", "kind": "Short", "note": "", "accolade": "", "director": "Ajit Mann", "production": "M & K", "video": null, "stills": ["confess-1", "confess-2", "confess-3", "confess-4", "confess-5"], "dims": [[1600, 676], [1600, 676], [1600, 676], [1600, 676], [1600, 676]]}, {"slug": "moal", "group": "narrative", "title": "Memories of a Life", "name": "Memories of a Life", "kind": "Short", "note": "", "accolade": "", "director": "Ellie Hague", "production": "Thulsa Films", "video": null, "stills": ["moal-1", "moal-2", "moal-3", "moal-4", "moal-5"], "dims": [[1600, 844], [1600, 844], [1600, 844], [1600, 844], [1600, 844]]}, {"slug": "brownies-or-ice-cream", "group": "narrative", "title": "Brownies or Ice Cream?", "name": "Brownies or Ice Cream?", "kind": "Short", "note": "", "accolade": "", "director": "Stefan Poelman", "production": "Pink Momentum", "video": null, "stills": ["brownies-or-ice-cream-1", "brownies-or-ice-cream-2", "brownies-or-ice-cream-3"], "dims": [[1600, 1200], [1600, 1200], [1600, 1200]]}, {"slug": "66north", "group": "commercial", "title": "66°North ‘Calming the Storm’", "name": "66°North", "kind": "Commercial", "note": "Talent Oli Cook", "accolade": "", "director": "Dann Emmons", "production": "One Thousand Eyes", "video": {"provider": "vimeo", "id": "1213570673", "hash": "ef3a99b161"}, "stills": ["66north-c1", "66north-c2"], "dims": [[2400, 1072], [2400, 1072]]}, {"slug": "johnsmiths", "group": "commercial", "title": "John Smith’s ‘Traditions’", "name": "John Smith’s", "kind": "Commercial", "note": "", "accolade": "", "director": "Dann Emmons", "production": "One Thousand Eyes", "video": {"provider": "vimeo", "id": "1189764769"}, "stills": ["johnsmiths-c1", "johnsmiths-r1", "johnsmiths-r2", "johnsmiths-r3"], "dims": [[2400, 1401], [1196, 800], [1196, 800], [1196, 800]]}, {"slug": "aberfeldy", "group": "commercial", "title": "Aberfeldy", "name": "Aberfeldy", "kind": "Brand film", "note": "", "accolade": "", "director": "Jess Leuty", "production": "CPC", "video": {"provider": "vimeo", "id": "1176200194"}, "stills": ["aberfeldy-2", "aberfeldy-r1", "aberfeldy-r2", "aberfeldy-r3", "aberfeldy-r4"], "dims": [[1600, 844], [1600, 800], [1600, 800], [1600, 800], [1600, 800]]}, {"slug": "vision-pro", "group": "commercial", "title": "Vision Pro", "name": "Vision Pro", "kind": "Commercial", "note": "", "accolade": "", "director": "Nico Bourgeais", "production": "CPC", "video": {"provider": "vimeo", "id": "926185147"}, "stills": ["vision-pro-1", "vision-pro-2", "vision-pro-3", "vision-pro-4", "vision-pro-5"], "dims": [[1600, 900], [1600, 680], [1600, 672], [1600, 680], [1600, 668]]}, {"slug": "london-jazz-festival", "group": "commercial", "title": "London Jazz Festival", "name": "London Jazz Festival", "kind": "Brand film", "note": "", "accolade": "", "director": "Lauren Smith", "production": "Serious Music", "video": {"provider": "youtube", "id": "ugaZUGlBulc"}, "stills": ["london-jazz-festival-1", "london-jazz-festival-2", "london-jazz-festival-3", "london-jazz-festival-r1", "london-jazz-festival-r2", "london-jazz-festival-r3"], "dims": [[1600, 800], [1600, 800], [1600, 800], [1600, 800], [1600, 800], [1600, 800]]}, {"slug": "phox-water", "group": "commercial", "title": "Phox Water", "name": "Phox Water", "kind": "Commercial", "note": "", "accolade": "", "director": "", "production": "", "video": null, "stills": ["phox-r1", "phox-r2", "phox-r3"], "dims": [[1600, 800], [1600, 800], [1600, 800]]}]; window.KINDS = {"Short": "Short film", "Feature": "Feature film"};</script>
+  <script>window.PROJECTS = [{"slug": "carry-with-both-hands", "group": "narrative", "title": "Carry With Both Hands", "name": "Carry With Both Hands", "kind": "Short", "note": "", "accolade": "Winner – Changing Perspectives", "director": "Tim Rogg", "production": "St Maur Pictures", "video": null, "stills": ["carry-with-both-hands-1", "carry-with-both-hands-2", "carry-with-both-hands-3", "carry-with-both-hands-4", "carry-with-both-hands-5", "carry-with-both-hands-6", "carry-with-both-hands-7"], "dims": [[2400, 1000], [2400, 1000], [2400, 1000], [2400, 1000], [2400, 1000], [2400, 1000], [2400, 1000]]}, {"slug": "iffilm", "group": "narrative", "title": "If", "name": "If", "kind": "Short", "note": "Starring Clive Russell", "accolade": "Best Cinematography – SSIFF", "director": "Cyrus Mirzashafa", "production": "Thulsa Films", "video": {"provider": "vimeo", "id": "1088718265"}, "stills": ["iffilm-c1", "iffilm-c2", "iffilm-c3", "iffilm-c4", "iffilm-c5"], "dims": [[2400, 1020], [2400, 1021], [2400, 1021], [2400, 1021], [2400, 1021]]}, {"slug": "vetala", "group": "narrative", "title": "Vetala", "name": "Vetala", "kind": "Short", "note": "", "accolade": "Best Film – LakeCity", "director": "Ajit Mann", "production": "M & K", "video": null, "stills": ["vetala-c1", "vetala-c2", "vetala-c3", "vetala-c4", "vetala-c5", "vetala-c6"], "dims": [[2400, 1000], [2400, 1000], [2400, 1000], [2400, 1000], [2400, 1000], [2400, 1000]]}, {"slug": "operationdynamo", "group": "narrative", "title": "Operation Dynamo", "name": "Operation Dynamo", "kind": "Short", "note": "", "accolade": "Best Film – CSFF", "director": "George Rowlands", "production": "CPC", "video": {"provider": "vimeo", "id": "1126894625", "hash": "97279ba9a1"}, "stills": ["operationdynamo-c1", "operationdynamo-c2", "operationdynamo-c3", "operationdynamo-c4", "operationdynamo-c5", "operationdynamo-c6"], "dims": [[2400, 1266], [2400, 1266], [2400, 1266], [2400, 1266], [2400, 1266], [2400, 1266]]}, {"slug": "accomplice", "group": "narrative", "title": "Accomplice", "name": "Accomplice", "kind": "Short", "note": "", "accolade": "", "director": "Dominic Fraser", "production": "CPC", "video": null, "stills": ["accomplice-1", "accomplice-2", "accomplice-3", "accomplice-4", "accomplice-5", "accomplice-6"], "dims": [[1600, 600], [1600, 600], [1600, 600], [1600, 600], [1600, 600], [1600, 600]]}, {"slug": "flush", "group": "narrative", "title": "Flush!", "name": "Flush!", "kind": "Short", "note": "", "accolade": "", "director": "Nico Bourgeais", "production": "Fusion Alpha", "video": {"provider": "vimeo", "id": "1133511001", "hash": "98df98088f"}, "stills": ["flush-1", "flush-2", "flush-3", "flush-4", "flush-5"], "dims": [[1600, 676], [1600, 676], [1600, 676], [1600, 676], [1600, 676]]}, {"slug": "invitrofelicitas", "group": "narrative", "title": "In Vitro Felicitas", "name": "In Vitro Felicitas", "kind": "Short", "note": "", "accolade": "", "director": "Cyrus Mirzashafa", "production": "Thulsa Films", "video": null, "stills": ["invitrofelicitas-1"], "dims": [[1600, 600]]}, {"slug": "confess", "group": "narrative", "title": "Confess", "name": "Confess", "kind": "Short", "note": "", "accolade": "", "director": "Ajit Mann", "production": "M & K", "video": null, "stills": ["confess-1", "confess-2", "confess-3", "confess-4", "confess-5"], "dims": [[1600, 676], [1600, 676], [1600, 676], [1600, 676], [1600, 676]]}, {"slug": "moal", "group": "narrative", "title": "Memories of a Life", "name": "Memories of a Life", "kind": "Short", "note": "", "accolade": "", "director": "Ellie Hague", "production": "Thulsa Films", "video": null, "stills": ["moal-1", "moal-2", "moal-3", "moal-4", "moal-5"], "dims": [[1600, 844], [1600, 844], [1600, 844], [1600, 844], [1600, 844]]}, {"slug": "brownies-or-ice-cream", "group": "narrative", "title": "Brownies or Ice Cream?", "name": "Brownies or Ice Cream?", "kind": "Short", "note": "", "accolade": "", "director": "Stefan Poelman", "production": "Pink Momentum", "video": null, "stills": ["brownies-or-ice-cream-1", "brownies-or-ice-cream-2", "brownies-or-ice-cream-3"], "dims": [[1600, 1200], [1600, 1200], [1600, 1200]]}, {"slug": "66north", "group": "commercial", "title": "66°North ‘Calming the Storm’", "name": "66°North", "kind": "Commercial", "note": "Talent Oli Cook", "accolade": "", "director": "Dann Emmons", "production": "One Thousand Eyes", "video": {"provider": "vimeo", "id": "1213570673", "hash": "ef3a99b161"}, "stills": ["66north-c1", "66north-c2"], "dims": [[2400, 1072], [2400, 1072]]}, {"slug": "johnsmiths", "group": "commercial", "title": "John Smith’s ‘Traditions’", "name": "John Smith’s", "kind": "Commercial", "note": "", "accolade": "", "director": "Dann Emmons", "production": "One Thousand Eyes", "video": {"provider": "vimeo", "id": "1189764769"}, "stills": ["johnsmiths-c1", "johnsmiths-r1", "johnsmiths-r2", "johnsmiths-r3"], "dims": [[2400, 1401], [1196, 800], [1196, 800], [1196, 800]]}, {"slug": "aberfeldy", "group": "commercial", "title": "Aberfeldy", "name": "Aberfeldy", "kind": "Brand film", "note": "", "accolade": "", "director": "Jess Leuty", "production": "CPC", "video": {"provider": "vimeo", "id": "1176200194"}, "stills": ["aberfeldy-2", "aberfeldy-r1", "aberfeldy-r2", "aberfeldy-r3", "aberfeldy-r4"], "dims": [[1600, 844], [1600, 800], [1600, 800], [1600, 800], [1600, 800]]}, {"slug": "vision-pro", "group": "commercial", "title": "Vision Pro", "name": "Vision Pro", "kind": "Commercial", "note": "", "accolade": "", "director": "Nico Bourgeais", "production": "CPC", "video": {"provider": "vimeo", "id": "926185147"}, "stills": ["vision-pro-1", "vision-pro-2", "vision-pro-3", "vision-pro-4", "vision-pro-5"], "dims": [[1600, 900], [1600, 680], [1600, 672], [1600, 680], [1600, 668]]}, {"slug": "london-jazz-festival", "group": "commercial", "title": "London Jazz Festival", "name": "London Jazz Festival", "kind": "Brand film", "note": "", "accolade": "", "director": "Lauren Smith", "production": "Serious Music", "video": {"provider": "youtube", "id": "ugaZUGlBulc"}, "stills": ["london-jazz-festival-1", "london-jazz-festival-2", "london-jazz-festival-3", "london-jazz-festival-r1", "london-jazz-festival-r2", "london-jazz-festival-r3"], "dims": [[1600, 800], [1600, 800], [1600, 800], [1600, 800], [1600, 800], [1600, 800]]}, {"slug": "phox-water", "group": "commercial", "title": "Phox Water", "name": "Phox Water", "kind": "Commercial", "note": "", "accolade": "", "director": "", "production": "", "video": null, "stills": ["phox-r1", "phox-r2", "phox-r3"], "dims": [[1600, 800], [1600, 800], [1600, 800]]}]; window.KINDS = {"Short": "Short film", "Feature": "Feature film"};</script>
   <script src="/main.js" defer></script>
 </body>
 </html>

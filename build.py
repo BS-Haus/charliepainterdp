@@ -22,10 +22,13 @@ SOON = {s["slug"]: {**s, "kind": "Coming soon", "stills": [s["still"]]} for s in
 GROUP = {f["slug"]: g for g in ("narrative", "commercial") for f in content[g]}   # which half of the work a film is in
 GROUP.update({s["slug"]: s["group"] for s in SOON.values()})
 WORK = {**FILMS, **SOON}
-# the four films shown for each half, in order (the rest are in the CV, and keep their own pages)
+# the four films shown for each half, in the grid's order (the rest are in the CV, and keep their own pages)
 FEATURED = {g: [WORK[s] for s in content["featured"][g]] for g in ("narrative", "commercial")}
 PICKS = {s["slug"]: s["stills"] for s in content["showcase"]}   # the stills chosen for each film on the first screen
-REEL = [{"slug": f["slug"], "stills": PICKS[f["slug"]]} for g in ("narrative", "commercial") for f in FEATURED[g]]
+# the first screen plays the same four, in an order of its own where content.json gives one (reel)
+ORDER = content.get("reel", content["featured"])
+assert all(sorted(ORDER[g]) == sorted(content["featured"][g]) for g in ("narrative", "commercial")), "reel and featured must be the same films"
+REEL = [{"slug": s, "stills": PICKS[s]} for g in ("narrative", "commercial") for s in ORDER[g]]
 
 
 def title_of(f):
@@ -72,19 +75,20 @@ TILE_SIZES = "(max-width: 760px) calc(100vw - 32px), 50vw"
 
 def film_tile(f, eager):
     """A frame per film: its one best still, and under it, always there, its title and what it won (or failing that who
-    made it). Work that isn't out yet has its frame and its name, and says it's coming soon; it opens nothing."""
-    s = f["stills"][0]
+    made it). Work that isn't out yet has its frame and its name, and says it's coming soon; it opens nothing. (A film
+    can name a different frame for the grid than the one it opens on: tile)"""
+    s = f.get("tile") or f["stills"][0]
     pic = (f'<img src="/media/stills/{s}.jpg" srcset="{srcset(s)}" sizes="{TILE_SIZES}" alt="" loading="{"eager" if eager else "lazy"}" '
            f'decoding="async" draggable="false" />')
     if f["slug"] in SOON:
         return f'''        <article class="tile is-soon" data-still="{s}">
           <div class="tile-pic">{pic}</div>
-          <div class="tile-cap"><h3 class="tile-title label">{esc(f["title"])}</h3><p class="tile-credit">Coming soon</p></div>
+          <div class="tile-cap"><h3 class="tile-title">{esc(f["title"])}</h3><p class="tile-credit">Coming soon</p></div>
         </article>'''
     under = f.get("accolade") or credit_line(f) or KINDS.get(f["kind"], f["kind"])
     return f'''        <article class="tile" data-slug="{f["slug"]}" data-still="{s}">
-          <div class="tile-pic">{pic}<span class="tile-view label" aria-hidden="true">View film ↘&#xFE0E;</span></div>
-          <div class="tile-cap"><h3 class="tile-title label"><a href="/{f["slug"]}">{esc(title_of(f))}</a></h3><p class="tile-credit">{esc(under)}</p></div>
+          <div class="tile-pic">{pic}<span class="tile-view label" aria-hidden="true">View film ↗&#xFE0E;</span></div>
+          <div class="tile-cap"><h3 class="tile-title"><a href="/{f["slug"]}">{esc(title_of(f))}</a></h3><p class="tile-credit">{esc(under)}</p></div>
         </article>'''
 
 
@@ -142,15 +146,16 @@ def press():
 
 
 def film_of(title):
-    """The film a line of the CV is, where it has its page here: found by its name (If is listed with its star, in
-    brackets), or named in content.json's cv_links where the CV calls it something else."""
+    """The film a line of the CV is, where it's one of the four shown for its half (Charlie keeps the links to his best:
+    the rest are listed, not linked). Found by its name (If is listed with its star, in brackets)."""
     plain = lambda t: re.sub(r"[^a-z0-9]", "", t.lower())
-    names = {plain(f["title"]): slug for slug, f in FILMS.items()}
-    return content.get("cv_links", {}).get(title) or names.get(plain(title.split(" (")[0]))
+    shown = {s for g in ("narrative", "commercial") for s in content["featured"][g] if s in FILMS}
+    names = {plain(FILMS[slug]["title"]): slug for slug in shown}
+    return names.get(plain(title.split(" (")[0]))
 
 
 def cv_rows(rows):
-    """The CV's lines: the film, then who directed it and for whom. One with its page here is a link to it (an arrow
+    """The CV's lines: the film, then who directed it and for whom. One of the four on each side is a link to it (an arrow
     comes in at its left under the pointer: styles.css)."""
     out = []
     for t, d, p in rows:
@@ -177,9 +182,10 @@ def cv():
 
 
 def awards():
+    """Each award: won or nominated, what for, then the film it was for and where."""
     return "\n".join(
-        f'          <li><span class="label">{esc(r)}</span><span class="cv-t">{esc(a)}</span><span class="cv-c">{esc(f)}</span></li>'
-        for r, a, f in content["awards"]
+        f'          <li><span class="label">{esc(r)}</span><span class="cv-t">{esc(a)}</span><span class="cv-c">{esc(film)} / {esc(f)}</span></li>'
+        for r, a, f, film in content["awards"]
     )
 
 
@@ -228,10 +234,10 @@ def person():
     """Who the site is about, for search: only what the page itself says."""
     data = {
         "@context": "https://schema.org", "@type": "Person", "name": "Charlie Painter", "jobTitle": "Director of Photography",
-        "description": content["about"], "url": f"{SITE}/", "image": f"{SITE}/media/portrait.jpg", "email": "mailto:charlie@charliepainterdp.com",
+        "description": content["about"], "url": f"{SITE}/", "image": f"{SITE}/media/portrait-2.jpg", "email": "mailto:charlie@charliepainterdp.com",
         "address": {"@type": "PostalAddress", "addressLocality": "London", "addressCountry": "GB"},
         "sameAs": ["https://vimeo.com/charliepainterdp", "https://www.instagram.com/charliepainter_dp", "https://www.imdb.com/name/nm15809574/"],
-        "award": [f"{a}, {f}" for r, a, f in content["awards"] if r == "Winner"],
+        "award": [f"{a}, {f} ({film})" for r, a, f, film in content["awards"] if r == "Winner"],
     }
     return '\n  <script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>"
 

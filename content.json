@@ -18,7 +18,8 @@
       "era": "contemporary",
       "slug": "carry-with-both-hands",
       "director": "Tim Rogg",
-      "production": "St Maur Pictures"
+      "production": "St Maur Pictures",
+      "accolade": "Winner – Changing Perspectives"
     },
     {
       "title": "If",
@@ -62,7 +63,7 @@
       "slug": "vetala",
       "director": "Ajit Mann",
       "production": "M & K",
-      "accolade": "Best Cinematography – SSIFF"
+      "accolade": "Best Film – LakeCity"
     },
     {
       "title": "Operation Dynamo",
@@ -251,7 +252,8 @@
       "slug": "66north",
       "director": "Dann Emmons",
       "production": "One Thousand Eyes",
-      "note": "Talent Oli Cook"
+      "note": "Talent Oli Cook",
+      "tile": "66north-c2"
     },
     {
       "title": "John Smith’s",
@@ -360,11 +362,8 @@
     }
   ],
   "commercial_more": [
-    "Mars",
-    "Peroni",
-    "LJF 25",
-    "Elizabeth Day",
-    "NAQ Music"
+    "Peroni – Taste of Italy",
+    "LJF 25"
   ],
   "cv": {
     "feature": [
@@ -448,6 +447,16 @@
     ],
     "commercial": [
       [
+        "Gordon Ramsay – BBC Good Food",
+        "Dan Rafei",
+        "Objekt"
+      ],
+      [
+        "Upcoming Mountaineering Documentary",
+        "Matt Pycroft",
+        "Coldhouse"
+      ],
+      [
         "66°North",
         "Dann Emmons",
         "One Thousand Eyes"
@@ -468,12 +477,7 @@
         "CPC"
       ],
       [
-        "Mars",
-        "",
-        ""
-      ],
-      [
-        "Peroni",
+        "Peroni – Taste of Italy",
         "",
         ""
       ],
@@ -481,21 +485,6 @@
         "LJF 25",
         "Lauren Smith",
         "Serious Music"
-      ],
-      [
-        "Serious Music",
-        "",
-        ""
-      ],
-      [
-        "Elizabeth Day",
-        "",
-        ""
-      ],
-      [
-        "NAQ Music",
-        "",
-        ""
       ],
       [
         "Phox Water",
@@ -508,27 +497,32 @@
     [
       "Winner",
       "Best Cinematography",
-      "SSIFF 2025"
+      "SSIFF 2025",
+      "If"
     ],
     [
       "Nominee",
       "Best Cinematography",
-      "YETI Film Fest"
+      "YETI Film Fest",
+      "If"
     ],
     [
       "Winner",
       "Best Film",
-      "LakeCity"
+      "LakeCity",
+      "Vetala"
     ],
     [
       "Winner",
       "Best Film",
-      "Cambridge Short Film Festival"
+      "Cambridge Short Film Festival",
+      "Operation Dynamo"
     ],
     [
       "Winner",
       "Best Drama",
-      "Arena 51 Film Festival"
+      "Arena 51 Film Festival",
+      "Operation Dynamo"
     ]
   ],
   "about": "Charlie Painter is a narrative features & shorts cinematographer, based in London, and a British Society of Cinematographers mentee.",
@@ -650,7 +644,7 @@
     {
       "slug": "coldhouse",
       "stills": [
-        "coldhouse-1"
+        "coldhouse-cover"
       ]
     },
     {
@@ -668,10 +662,35 @@
       "url": "https://britishcinematographer.co.uk/charlie-painter-operation-dynamo/"
     }
   ],
-  "cv_links": {
-    "LJF 25": "london-jazz-festival"
-  },
   "featured": {
+    "narrative": [
+      "iffilm",
+      "operationdynamo",
+      "vetala",
+      "carry-with-both-hands"
+    ],
+    "commercial": [
+      "66north",
+      "johnsmiths",
+      "coldhouse",
+      "gordon-ramsay"
+    ]
+  },
+  "soon": [
+    {
+      "slug": "coldhouse",
+      "title": "Coldhouse – Mountaineering Documentary",
+      "group": "commercial",
+      "still": "coldhouse-cover"
+    },
+    {
+      "slug": "gordon-ramsay",
+      "title": "Gordon Ramsay – BBC Good Food",
+      "group": "commercial",
+      "still": "gordon-ramsay-1"
+    }
+  ],
+  "reel": {
     "narrative": [
       "carry-with-both-hands",
       "operationdynamo",
@@ -684,19 +703,5 @@
       "coldhouse",
       "gordon-ramsay"
     ]
-  },
-  "soon": [
-    {
-      "slug": "coldhouse",
-      "title": "Coldhouse",
-      "group": "commercial",
-      "still": "coldhouse-1"
-    },
-    {
-      "slug": "gordon-ramsay",
-      "title": "Gordon Ramsay",
-      "group": "commercial",
-      "still": "gordon-ramsay-1"
-    }
-  ]
+  }
 }

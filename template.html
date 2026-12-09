@@ -21,10 +21,11 @@
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />{{JSONLD}}
-  <!-- type as on Painter.Studio: Helvetica Neue where the device has it, Inter Tight where it doesn't (and for the small labels) -->
+  <!-- type: Libertinus Serif (Charlie's) for the titles of the films, the headings, the about line and the press; Helvetica
+       Neue where the device has it, Inter Tight where it doesn't (and for the small labels), for his name and the rest -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Libertinus+Serif&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
   <script>
     (function () {
@@ -66,17 +67,16 @@
     </nav>
   </header>
 
-  <!-- THE FIRST SCREEN, on one grid. Top left, on one line level with the places to go: the number of the film that's
-       up, a thin line for each film that fills while its stills play, then its name and what it is. Under that the
-       stills from the work, three from each film, each at its own shape (none is cropped), still, one dissolving
-       into the next; View film comes up at the picture's foot while the pointer is on it (click the picture and that film opens). Under the
-       picture, his name, large, at the left, and at the right a small table of details: what he does, where he's
-       based, and the narrative / commercial switch (on a phone, and in any upright window, the first screen is only as
-       tall as it needs and the selected works start under it: their switch is the one in view, so the details don't carry one). (The name seen there is the header's, laid over this one: this
-       one keeps its place, and is what shows before the script has run.) It all comes in piece by piece as the page
-       opens. Pinned; the page slides up over it. (Every arrow carries &#xFE0E;, which keeps it a plain arrow: phones otherwise draw it as an emoji.) (It
-       isn't given the name "top" that the links back up use: a pinned thing is always "in view", so a link to it goes
-       nowhere; with nothing of that name, #top is the top of the page) -->
+  <!-- THE FIRST SCREEN. Top left, on one line level with the places to go: the number of the film that's up, a thin
+       line for each film that fills while its stills play, then its name and what it is. Under that the stills from
+       the work, each at its own shape (none is cropped), in the middle, one dissolving into the next; View film comes
+       up in the picture's top corner while the pointer is on it (click the picture and that film opens). His name,
+       large, at the left, runs over the foot of the picture; under it what he does, and the narrative / commercial
+       switch (the same on a phone). (The name seen there is the header's, laid over this one: this one keeps its
+       place, and is what shows before the script has run.) It all comes in piece by piece as the page opens. Pinned;
+       the page slides up over it. (Every arrow carries &#xFE0E;, which keeps it a plain arrow: phones otherwise draw
+       it as an emoji.) (It isn't given the name "top" that the links back up use: a pinned thing is always "in view",
+       so a link to it goes nowhere; with nothing of that name, #top is the top of the page) -->
   <section class="hero" aria-label="Selected stills">
     <div class="hero-top">
       <div class="reel-now label" id="ticker">
@@ -91,23 +91,20 @@
         <span class="screen">
           {{SCREEN}}
         </span>
-        <span class="view-film label" aria-hidden="true">View film ↘&#xFE0E;</span>
+        <span class="view-film label" aria-hidden="true">View film ↗&#xFE0E;</span>
       </a>
     </div>
     <div class="hero-foot">
       <h1 class="hero-name" id="hero-name" aria-label="Charlie Painter">{{NAME}}</h1>
-      <div class="hero-details">
-        <p class="hd-row"><span class="hd-key label" aria-hidden="true">Role</span><span class="hero-role">Director of Photography</span></p>
-        <p class="hd-row hd-based"><span class="hd-key label" aria-hidden="true">Based</span><span>London, UK</span></p>
-        <div class="hd-row hd-work"><span class="hd-key label" aria-hidden="true">Work</span><div class="toggle label" role="radiogroup" aria-label="Work"><span class="thumb" aria-hidden="true"></span>{{TOGGLE}}</div></div>
-      </div>
+      <p class="hero-role">Director of Photography</p>
+      <div class="hero-switch"><div class="toggle label" role="radiogroup" aria-label="Work"><span class="thumb" aria-hidden="true"></span>{{TOGGLE}}</div></div>
     </div>
     <span class="hero-shade" aria-hidden="true"></span>
   </section>
 
   <main class="page">
     <!-- SELECTED WORKS: four films for whichever half the switch is on, each named under its picture. The switch is
-         here on the works' top line, at the other end from the heading: it goes up with the page, holds under the
+         here at the left of the works' top line (the heading at the right): it goes up with the page, holds under the
          header while these go by, and leaves with them. (Where the browser can, it's the one seen on the first
          screen too, waiting there to be picked up: styles.css) -->
     <section class="work" id="work" aria-labelledby="work-title">
@@ -147,7 +144,7 @@
             </nav>
           </div>
         </div>
-        <figure class="portrait rv-img"><img src="/media/portrait.jpg" alt="Charlie Painter at the camera" loading="lazy" decoding="async" /></figure>
+        <figure class="portrait rv-img"><img src="/media/portrait-2.jpg" alt="Charlie Painter at the camera" loading="lazy" decoding="async" /></figure>
       </div>
     </section>
 
