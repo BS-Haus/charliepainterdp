@@ -456,7 +456,7 @@ i { font-style: normal; }
   /* the first screen, in the desktop's order and on the same margins, and only as tall as it needs (as in any upright
      window): under the header the line for the film that's up, the width of the screen (what the film is, at its
      right end); the picture hung under it; then his name and what he does. The selected works start straight under
-     that with their switch, so the first screen doesn't carry one of its own */
+     that; their switch is down at the foot of the screen (below), so the first screen doesn't carry one of its own */
   .hero-top { top: var(--bar); right: var(--pad); }
   .reel-now { height: 32px; gap: 10px; }
   .ticker-list { width: 76px; }
@@ -469,11 +469,15 @@ i { font-style: normal; }
   .hd-work { display: none; }
   .opt { height: 32px; }
   .thumb { height: 32px; }
-  /* (the works' switch runs the width of the screen, a half each: under his name to begin with, then under the header
-     while the films go by. The heading goes under it) */
-  .work-switch .toggle { display: flex; flex: 1; }
-  .work-switch .opt { flex: 1; justify-content: center; }
-  .work-head { padding-top: calc(var(--sw) + 14px); }
+  /* (the works' switch floats at the foot of the screen, in the middle, where a thumb finds it: there from the first
+     screen while the selected works are in view, held over the films as they go by, and left behind under the last
+     of them, so it's gone with the works. It rises into place as the first screen comes in. The heading has the
+     works' top line to itself) */
+  .work { display: flex; flex-direction: column; }
+  .work-switch { order: 1; top: auto; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); justify-content: center; margin: 34px 0 0; }
+  .work-switch + .work-head { margin-top: 0; }
+  .work-switch .toggle { box-shadow: 0 0 0 .5px rgb(255 255 255 / .16), 0 12px 32px rgb(0 0 0 / .6); }
+  .enter .work-switch .toggle { transform: translateY(28px); }
   /* the films one under another */
   .grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   .tile-pic { aspect-ratio: 1.9 / 1; }
