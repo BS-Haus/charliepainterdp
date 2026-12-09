@@ -165,7 +165,7 @@ i { font-style: normal; }
 .hd-row:nth-child(3) { --r: 3; }
 .hd-row > * { transition: opacity .9s var(--expo) calc(.6s + var(--r, 0) * .11s), transform 1.1s var(--expo) calc(.6s + var(--r, 0) * .11s); }
 .hd-key, .hd-based { display: none; }
-.hero-role { font-size: 13px; letter-spacing: -0.005em; }
+.hero-role, .hd-based > span:last-child { font-size: 13px; letter-spacing: -0.005em; }   /* (what he does and where, the same size) */
 /* where there's room (a laptop and up) the details are a small table: what each is at the left in the labels' small
    capitals, hairlines between — what he does, where he's based, and the switch. The picture stops clear of it. The
    hairlines are drawn across, from the top one down, as the first screen comes in (so each is a line of its own, laid
@@ -178,13 +178,12 @@ i { font-style: normal; }
   .hd-row::after { bottom: -1px; }
   .hd-key { display: block; color: var(--dim); }
   .hd-row .toggle { justify-self: start; margin: 4px 0 4px -4px; }
-  /* (the switch closes the table without a rule under it: it has room to sit clear of the line above, and its foot
-     sits where that rule was, level with the foot of his name) */
-  .hd-work::after { content: none; }
-  .hd-work .toggle { margin: 8px 0 0 -4px; }
-  .hd-work .hd-key { margin-top: 8px; }   /* (level with the switch's words) */
+  /* (the switch's row is a little taller than the others, so it sits clear of the rules above and below it; the rule
+     under it, the table's last, stays level with the foot of his name) */
+  .hd-work { min-height: 58px; }
+  .hd-work .toggle { margin: 11px 0 11px -4px; }
 }
-@media (min-width: 901px) { :root { --foot: calc(max(var(--name) * .84, 128px) + clamp(16px, 2.4svh, 28px)); } }   /* (the table is taller than his name on a short screen) */
+@media (min-width: 901px) { :root { --foot: calc(max(var(--name) * .84, 141px) + clamp(16px, 2.4svh, 28px)); } }   /* (the table is taller than his name on a short screen) */
 @media (min-width: 1281px) { .hero-details { grid-column: 10 / -1; } }
 /* (below that his name is a little smaller, so it stands clear of the details) */
 @media (min-width: 901px) and (max-width: 1280px) { :root { --name: clamp(54px, min(9.7vw, 16svh), 190px); } }
