@@ -188,7 +188,6 @@ i { font-style: normal; }
 .enter .ticker-list { transform: scaleX(0); }
 .enter .nav a { opacity: 0; transform: translateY(-8px); }
 .enter .screen-link .view-film { opacity: 0; }
-.enter .tile-pic { background-color: transparent; }   /* (a frame of the works that's on the first screen: not even its ground, till the first screen is in) */
 
 /* THE SCROLL — as the page slides up over the first screen, the screen dims and goes out of focus, the line at the top
    left goes, and his name travels to the header. Tied to the scroll itself where the browser can do that (no script,
@@ -249,8 +248,8 @@ i { font-style: normal; }
 
 /* SELECTED WORKS — four films for whichever half the switch is on, two by two with room between, each named
    under its picture, always: its title and what it won (or who made it). Under the pointer a picture lifts a little
-   and View film comes up in its corner; click it and its film opens. As they're reached the pictures are uncovered
-   from the foot, settling back from a little close, and their names follow */
+   and View film comes up in its corner; click it and its film opens. As they're reached, once each picture is in,
+   it fades up from black, settling back from a little close and pulling into focus, and its name follows */
 .work { padding-top: clamp(18px, 2.4vw, 32px); }
 .work-head { display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 0 var(--pad) clamp(18px, 2.2vw, 30px); }
 .work-head h2 { color: var(--fg); white-space: nowrap; transition: opacity .9s var(--expo) 1.05s, transform 1.1s var(--expo) 1.05s; }   /* (where it's on the first screen, it comes in after it) */
@@ -260,17 +259,17 @@ i { font-style: normal; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(30px, 3.4vw, 52px) clamp(10px, 1.2vw, 18px); padding: 0 var(--pad); }
 .tile { cursor: pointer; }
 .tile.is-soon { cursor: default; }   /* (coming soon: nothing to open yet) */
-.tile-pic { position: relative; display: block; aspect-ratio: 2.2 / 1; overflow: hidden; background: var(--tile); transition: background-color .8s var(--out) .6s; }
+.tile-pic { position: relative; display: block; aspect-ratio: 2.2 / 1; overflow: hidden; }   /* (no ground of its own: nothing shows till its picture does) */
 .tile-pic img { width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; transition: filter .2s var(--out); }
 .tile-view { position: absolute; top: 14px; left: 16px; text-shadow: 0 1px 10px rgb(0 0 0 / .55); opacity: 0; transform: translateY(4px); pointer-events: none;
   transition: opacity .2s var(--out), transform .3s var(--out); }
 .tile-cap { display: grid; gap: 2px; padding-top: 14px; }
 .tile-title { font-family: var(--serif); font-size: clamp(21px, 1.6vw, 25px); font-weight: 400; line-height: 1.15; letter-spacing: -0.005em; color: var(--fg); }
 .tile-credit { font-size: 16px; line-height: 1.35; color: var(--dim); }
-.js .tile:not(.in) .tile-pic img { clip-path: inset(100% 0 0 0); transform: scale(1.18); }
+.js .tile:not(.in) .tile-pic img { opacity: 0; transform: scale(1.06); filter: blur(10px); }
 .js .tile:not(.in) .tile-cap { opacity: 0; transform: translateY(10px); }
-.tile.rising .tile-pic img { transition: clip-path 1.5s var(--inout) var(--d, 0ms), transform 2.2s var(--expo) var(--d, 0ms); }
-.tile.rising .tile-cap { transition: opacity 1s var(--expo) calc(var(--d, 0ms) + .7s), transform 1.2s var(--expo) calc(var(--d, 0ms) + .7s); }
+.tile.rising .tile-pic img { transition: opacity 1.3s var(--out) var(--d, 0ms), transform 2s var(--expo) var(--d, 0ms), filter 1.3s var(--out) var(--d, 0ms); }
+.tile.rising .tile-cap { transition: opacity 1s var(--expo) calc(var(--d, 0ms) + .35s), transform 1.2s var(--expo) calc(var(--d, 0ms) + .35s); }
 @media (hover: hover) and (pointer: fine) {
   .tile.in:not(.is-soon):hover .tile-pic img { filter: brightness(1.08); }   /* (coming soon has nothing to open, so it doesn't answer the pointer) */
   .tile.in:hover .tile-view, .tile:focus-within .tile-view { opacity: 1; transform: none; }
@@ -345,7 +344,7 @@ i { font-style: normal; }
 }
 .links a:focus-visible { color: #000; }
 .links a:focus-visible::before { transform: none; }
-.portrait { margin: 0; aspect-ratio: 2 / 3; overflow: hidden; background: var(--tile); }
+.portrait { margin: 0; aspect-ratio: 2 / 3; overflow: hidden; }
 .portrait img { width: 100%; height: 100%; object-fit: cover; }
 /* the press, set like the CV: the piece's title large, what it's about beneath, where to read it */
 .press-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 32px; padding: clamp(32px, 4vw, 56px) var(--pad) clamp(40px, 5vw, 64px); border-bottom: 1px solid var(--line); }
@@ -369,7 +368,8 @@ i { font-style: normal; }
 
 /* REVEALS, as on Painter.Studio — as each part comes up: its headline's words rise out of a mask, turning a little and
    sharpening from a soft blur, one after another; smaller things lift and sharpen; lists arrive a row at a time; a
-   picture is uncovered from the foot, settling back from a little close; the rules draw across */
+   picture, once it's in, fades up from black, settling back from a little close and pulling into focus; the rules
+   draw across */
 .js .split .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
 .js .split .w > span { display: inline-block; transform: translateY(105%) rotate(3deg); transform-origin: left bottom; opacity: 0; filter: blur(8px);
   transition: transform 1.3s var(--expo), opacity 1.1s var(--expo), filter 1.3s var(--expo); transition-delay: calc(var(--i) * 55ms); }
@@ -379,8 +379,8 @@ i { font-style: normal; }
 .js .rv-stagger > * { opacity: 0; transform: translateY(18px); transition: opacity 1s var(--expo), transform 1.2s var(--expo), color .15s var(--out), background-color .15s var(--out);
   transition-delay: calc(.2s + var(--i, 0) * 60ms), calc(.2s + var(--i, 0) * 60ms), 0s, 0s; }
 .js .rv-stagger.in > * { opacity: 1; transform: none; }
-.js .rv-img > img { clip-path: inset(100% 0 0 0); transform: scale(1.18); transition: clip-path 1.5s var(--inout), transform 2.2s var(--expo); }
-.js .rv-img.in > img { clip-path: inset(0 0 0 0); transform: scale(1); }
+.js .rv-img > img { opacity: 0; transform: scale(1.06); filter: blur(10px); transition: opacity 1.4s var(--out), transform 2.2s var(--expo), filter 1.4s var(--out); }
+.js .rv-img.in > img { opacity: 1; transform: none; filter: none; }
 .js .rv-rule { position: relative; border-bottom-color: transparent; }
 .js .rv-rule::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform 1.4s var(--inout); }
 .js .rv-rule.in::after { transform: none; }
@@ -571,7 +571,7 @@ i { font-style: normal; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
-  .js .tile:not(.in) .tile-pic img, .js .rv-img > img { clip-path: none; transform: none; }
+  .js .tile:not(.in) .tile-pic img, .js .rv-img > img { opacity: 1; filter: none; transform: none; }
   .js .tile:not(.in) .tile-cap, .js .rv, .js .rv-stagger > *, .js .split .w > span { opacity: 1; filter: none; transform: none; }
   .js .rv-rule::after { transform: none; }
 }

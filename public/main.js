@@ -395,14 +395,22 @@
   requestAnimationFrame(() => toggles.forEach((tg) => tg.classList.add("is-set")));   // from here on the pill slides
 
   /* ======================================================================
-     FRAMES — the pictures develop in their frames as you reach them, those that arrive together in reading order;
-     click one and its film opens (its first stills start loading as the pointer arrives on it)
+     FRAMES — the pictures develop in their frames as you reach them, those that arrive together in reading order,
+     each once it's in (never an empty frame, nor one that's still arriving); click one and its film opens (its first
+     stills start loading as the pointer arrives on it)
      ====================================================================== */
+  // a picture that's loaded and ready to paint (waiting no more than a moment: on a slow connection it comes in as it can)
+  const inView = (img, ms = 2500) => (!img ? Promise.resolve()
+    : Promise.race([img.complete && img.naturalWidth ? Promise.resolve() : img.decode().catch(() => {}), pause(ms)]));
   const develop = (tile, delay) => {
-    tile.style.setProperty("--d", `${delay}ms`);
-    tile.classList.add("rising", "in");
-    // once it's settled, hovering it answers at once
-    setTimeout(() => { tile.classList.remove("rising"); tile.style.removeProperty("--d"); }, delay + 2400);
+    const asked = performance.now();
+    inView($(".tile-pic img", tile)).then(() => {
+      const d = Math.max(0, delay - (performance.now() - asked));   // (those that arrive together keep their order)
+      tile.style.setProperty("--d", `${Math.round(d)}ms`);
+      tile.classList.add("rising", "in");
+      // once it's settled, hovering it answers at once
+      setTimeout(() => { tile.classList.remove("rising"); tile.style.removeProperty("--d"); }, d + 2400);
+    });
   };
   const reveal = new IntersectionObserver((entries) => {
     if (!settled) return;   // (the first screen is still coming in: they're looked at again once it's in)
@@ -458,8 +466,10 @@
     $$(".cv, .contact, .press").forEach((el) => el.classList.add("rv-top"));   // (each part's top rule draws across too)
     const arrive = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (!e.isIntersecting) return;
-      e.target.classList.add("in");
       arrive.unobserve(e.target);
+      // (a picture comes up once it's in)
+      if (e.target.classList.contains("rv-img")) inView($("img", e.target)).then(() => e.target.classList.add("in"));
+      else e.target.classList.add("in");
       // (once a list has come in, its lines answer the pointer at once, not in their arriving order)
       if (e.target.classList.contains("rv-stagger")) setTimeout(() => e.target.classList.add("done"), 2400);
     }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
