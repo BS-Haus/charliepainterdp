@@ -6,6 +6,7 @@ Edit content.json (add a film, reorder, change credits), then run:  python3 buil
 """
 import html
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).parent
@@ -110,17 +111,33 @@ def press():
         f'''      <a class="press-item" href="{esc(a["url"])}" target="_blank" rel="noopener">
         <span class="press-title" data-split>{esc(a["title"])}</span>
         <span class="press-stand">{esc(a["standfirst"])}</span>
-        <span class="press-read label">Read in {esc(a["outlet"])} ↗&#xFE0E;</span>
+        <span class="press-read label">Read in {esc(a["outlet"])} <span class="fly" aria-hidden="true"><i>↗&#xFE0E;</i></span></span>
       </a>'''
         for a in content["press"]
     )
 
 
+def film_of(title):
+    """The film a line of the CV is, where it has its page here: found by its name (If is listed with its star, in
+    brackets), or named in content.json's cv_links where the CV calls it something else."""
+    plain = lambda t: re.sub(r"[^a-z0-9]", "", t.lower())
+    names = {plain(f["title"]): slug for slug, f in FILMS.items()}
+    return content.get("cv_links", {}).get(title) or names.get(plain(title.split(" (")[0]))
+
+
 def cv_rows(rows):
-    return "\n".join(
-        f'          <li><span class="cv-t">{esc(t)}</span><span class="cv-c">{esc(" / ".join(x for x in (d, p) if x))}</span></li>'
-        for t, d, p in rows
-    )
+    """The CV's lines: the film, then who directed it and for whom. One with its page here is a link to it (an arrow
+    comes in at its left under the pointer: styles.css)."""
+    out = []
+    for t, d, p in rows:
+        credit = esc(" / ".join(x for x in (d, p) if x))
+        slug = film_of(t)
+        if slug:
+            out.append(f'          <li class="cv-film"><a class="cv-row" href="/{slug}"><span class="cv-go" aria-hidden="true">→&#xFE0E;</span>'
+                       f'<span class="cv-t">{esc(t)}</span><span class="cv-c">{credit}</span></a></li>')
+        else:
+            out.append(f'          <li><span class="cv-t">{esc(t)}</span><span class="cv-c">{credit}</span></li>')
+    return "\n".join(out)
 
 
 def cv():

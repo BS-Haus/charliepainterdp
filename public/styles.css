@@ -312,6 +312,33 @@ i { font-style: normal; }
 .cv-list { padding: 8px var(--pad) 28px; }
 .cv-list li { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: baseline; gap: 24px; padding: 13px 0 12px; border-bottom: 1px solid var(--hair); }
 .cv-list li:last-child { border-bottom: 0; }
+/* (a film with its page here: the line is a link, laid out as the others are. Under the pointer an arrow comes in at
+   its left, pushing the title along; the credit brightens; a white line draws across under it; and the rest of the
+   CV greys back, so it's the one lit. Where nothing hovers, a small arrow at the right says it opens) */
+.cv-list li.cv-film { display: block; padding: 0; border-bottom: 0; }
+.cv-row { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: baseline; gap: 24px; padding: 13px 0 12px; border-bottom: 1px solid var(--hair); }
+.cv-list li:last-child .cv-row { border-bottom: 0; }
+.cv-go { position: absolute; left: 0; top: 13px; font-size: clamp(17px, 1.5vw, 22px); line-height: 1.2; opacity: 0; transform: translateX(-16px); pointer-events: none;
+  transition: opacity .25s var(--out), transform .7s var(--expo); }
+.cv-row .cv-t { transition: transform .7s var(--expo); }
+.cv-row .cv-c { transition: color .3s var(--out); }
+.cv-row::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--fg); transform: scaleX(0); transform-origin: right; transition: transform .8s var(--inout); pointer-events: none; }
+.cv-row:focus-visible .cv-go { opacity: 1; transform: none; }
+.cv-row:focus-visible .cv-t { transform: translateX(1.3em); }
+@media (hover: hover) and (pointer: fine) {
+  .cv-row:hover .cv-go { opacity: 1; transform: none; transition-delay: .06s, .02s; }
+  .cv-row:hover .cv-t { transform: translateX(1.3em); }
+  .cv-row:hover .cv-c { color: var(--mid); }
+  .cv-row:hover::after { transform: none; transform-origin: left; }
+  .cv-list > li { transition: opacity .5s var(--out) .08s; }
+  .cv:has(.cv-row:hover) .cv-list > li:not(:has(.cv-row:hover)) { opacity: .24; transition: opacity .45s var(--out); }
+  .cv .cv-list > li:has(.cv-row:hover) { transition: opacity .2s var(--out); }   /* (the one the pointer moves onto lights at once) */
+}
+@media (hover: none) {
+  .cv-row { padding-right: 30px; }
+  .cv-row::before { content: "\2197\FE0E"; position: absolute; right: 2px; top: 50%; transform: translateY(-50%); font-size: 15px; color: var(--dim); }
+  .cv-row:active { opacity: .6; }
+}
 .cv-t { font-size: clamp(17px, 1.5vw, 22px); line-height: 1.2; letter-spacing: -0.02em; }
 .cv-c { font-size: 14px; color: var(--dim); }
 .awards li { grid-template-columns: 11ch minmax(0, 1.1fr) minmax(0, 1fr); }
@@ -321,20 +348,44 @@ i { font-style: normal; }
 .contact-text { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; }
 .about { max-width: 21ch; font-size: clamp(28px, 3.6vw, 58px); font-weight: 400; line-height: 1.06; letter-spacing: -0.04em; text-wrap: balance; }
 .mail { display: inline-block; font-size: clamp(26px, 4.6vw, 72px); font-weight: 300; letter-spacing: -0.045em; line-height: 1; }
-.mail:hover { opacity: .55; }
+.mail { position: relative; }
+.mail::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.08em; height: max(1px, .028em); background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .9s var(--inout); }
+@media (hover: hover) and (pointer: fine) { .mail:hover::after { transform: none; transform-origin: left; } }
+.mail:focus-visible::after { transform: none; }
 .links { display: flex; gap: 8px; margin-top: 28px; color: var(--mid); }
 .links a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #212121; box-shadow: 0 0 0 .5px #3c3c3c, 0 1px 2px 0 rgb(0 0 0 / .5); }
 .links svg { width: 17px; height: 17px; fill: currentColor; }
-.links a:hover { color: #000; background: #fff; }
+.links a { position: relative; isolation: isolate; }
+.links a::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: #fff; transform: scale(0); transition: transform .55s var(--out); }
+.links svg { transition: transform .55s var(--out); }
+@media (hover: hover) and (pointer: fine) {
+  .links a:hover { color: #000; }
+  .links a:hover::before { transform: none; }
+  .links a:hover svg { transform: scale(1.12); }
+}
+.links a:focus-visible { color: #000; }
+.links a:focus-visible::before { transform: none; }
 .portrait { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; background: var(--tile); }
 .portrait img { width: 100%; height: 100%; object-fit: cover; }
 /* the press, set like the CV: the piece's title large, what it's about beneath, where to read it */
 .press-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 32px; padding: clamp(32px, 4vw, 56px) var(--pad) clamp(40px, 5vw, 64px); border-bottom: 1px solid var(--line); }
-.press-title { font-size: clamp(34px, 5.4vw, 84px); font-weight: 300; line-height: 1; letter-spacing: -0.045em; text-wrap: balance; transition: opacity .3s; }
+.press-item { position: relative; }
+.press-title { font-size: clamp(34px, 5.4vw, 84px); font-weight: 300; line-height: 1; letter-spacing: -0.045em; text-wrap: balance; transition: transform .9s var(--expo); }
 .press-stand { grid-column: 1; max-width: 46ch; font-size: 15px; color: var(--dim); text-wrap: pretty; }
 .press-read { grid-column: 2; grid-row: 1; align-self: start; padding-top: 1em; color: var(--mid); transition: color .15s var(--out); }
-.press-item:hover .press-title { opacity: .55; }
-.press-item:hover .press-read { color: var(--fg); }
+.press-item::before { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; z-index: 1; height: 1px; background: var(--fg); transform: scaleX(0); transform-origin: right; transition: transform .9s var(--inout); pointer-events: none; }
+@media (hover: hover) and (pointer: fine) {
+  .press-item:hover .press-title { transform: translateX(clamp(10px, 1.2vw, 20px)); }
+  .press-item:hover .press-read { color: var(--fg); }
+  .press-item:hover::before { transform: none; transform-origin: left; }
+  .press-item:hover .fly > i { animation: fly-ne .75s var(--expo); }
+}
+.press-item:focus-visible .press-read { color: var(--fg); }
+/* (an arrow that, under the pointer, flies off the way it points and comes back in from the other side) */
+.fly { display: inline-block; overflow: hidden; vertical-align: bottom; line-height: inherit; }
+.fly > i { display: inline-block; }
+@keyframes fly-ne { 0% { transform: none; } 38% { transform: translate(115%, -115%); } 38.01% { transform: translate(-115%, 115%); } 100% { transform: none; } }
+@keyframes fly-up { 0% { transform: none; } 38% { transform: translateY(-115%); } 38.01% { transform: translateY(115%); } 100% { transform: none; } }
 
 /* REVEALS, as on Painter.Studio — as each part comes up: its headline's words rise out of a mask, turning a little and
    sharpening from a soft blur, one after another; smaller things lift and sharpen; lists arrive a row at a time; a
@@ -353,6 +404,13 @@ i { font-style: normal; }
 .js .rv-rule { position: relative; border-bottom-color: transparent; }
 .js .rv-rule::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform 1.4s var(--inout); }
 .js .rv-rule.in::after { transform: none; }
+/* (each part's top rule draws across as its head arrives, and the rule under the head follows it) */
+.js .rv-top { border-top-color: transparent; }
+.js .rv-top > .sec-head::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--line); transform: scaleX(0); transform-origin: left; transition: transform 1.6s var(--inout); }
+.js .rv-top > .sec-head.in::before { transform: none; }
+.js .rv-top > .sec-head::after { transition-delay: .25s; }
+/* (once a list is in, a line answers the pointer at once) */
+.js .rv-stagger.done > * { transition: opacity .5s var(--out) .08s, transform .5s var(--out), color .15s var(--out), background-color .15s var(--out); }
 
 /* THE LAST FRAME — one of his photographs, edge to edge, with the way back to the top along its foot */
 .closing { position: relative; margin: var(--section) 0 0; background: #000; }
@@ -361,6 +419,29 @@ i { font-style: normal; }
 .foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: flex; justify-content: space-between; gap: 24px; padding: 18px var(--pad) 22px; color: rgba(255, 255, 255, .72); }
 .foot a { transition: color .15s var(--out); }
 .foot a:hover { color: #fff; }
+@media (hover: hover) and (pointer: fine) { .foot a:hover .fly > i { animation: fly-up .7s var(--expo); } }
+/* (the last frame opens out as it comes up the screen: it starts letterboxed, a little close, and its bars draw back
+   as it settles to the full frame, which it reaches as the page ends. Then the footer comes in over it: a rule draws
+   across, and the two lines rise into place) */
+.closing { overflow: clip; }
+@supports (animation-timeline: view()) {
+  .closing img { animation: frame-open linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+}
+@keyframes frame-open { from { clip-path: inset(15% 0 15% 0); transform: scale(1.16); } to { clip-path: inset(0 0 0 0); transform: scale(1); } }
+.foot::before { content: ""; position: absolute; left: var(--pad); right: var(--pad); top: 0; height: 1px; background: rgb(255 255 255 / .3); transform: scaleX(0); transform-origin: left; transition: transform 1.6s var(--inout) .1s; }
+.foot.in::before, .js .foot:not(.rv-foot)::before { transform: none; }
+.rv-foot > * { opacity: 0; transform: translateY(16px); transition: opacity 1s var(--expo) .45s, transform 1.2s var(--expo) .45s, color .15s var(--out); }
+.rv-foot > :nth-child(2) { transition-delay: .58s, .58s, 0s; }
+.rv-foot.in > * { opacity: 1; transform: none; }
+
+/* (in the CV, under the pointer: the still of the film you're on, beside the pointer, following it and leaning a
+   little as it's carried. It opens from a line, like a shutter, and closes back to one; moving on to the next film,
+   its still develops in over the last) */
+.peek { position: fixed; left: 0; top: 0; z-index: 30; width: clamp(220px, 17vw, 300px); height: 120px; overflow: hidden; pointer-events: none; background: #000;
+  clip-path: inset(50% 0 50% 0); transition: clip-path .6s var(--expo), height .5s var(--expo); will-change: transform; }
+.peek.is-on { clip-path: inset(0 0 0 0); transition: clip-path .8s var(--expo), height .5s var(--expo); }
+.peek img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.2); transition: opacity .45s var(--out), transform 1.4s var(--expo); }
+.peek img.on { opacity: 1; transform: none; }
 
 /* THE FILM — a panel laid over the site rather than a page: the site stays there behind it, blurred and dimmed, and the
    panel is smoked glass, the way a panel comes up over the desktop. The film on black, its credits, every still.
@@ -481,7 +562,8 @@ i { font-style: normal; }
   /* the films one under another */
   .grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   .tile-pic { aspect-ratio: 1.9 / 1; }
-  .cv-list li { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 11px 0 10px; }
+  .cv-list li, .cv-row { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 11px 0 10px; }
+  .cv-go { top: 11px; }
   .awards li { grid-template-columns: minmax(0, 1fr) auto; }
   .awards li .cv-t { grid-column: 1 / -1; order: -1; }
   .contact-body { grid-template-columns: minmax(0, 1fr); gap: 44px; padding-top: 28px; }

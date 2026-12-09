@@ -437,12 +437,95 @@
     $$(".rv-stagger").forEach((el) => [...el.children].forEach((c, i) => c.style.setProperty("--i", Math.min(i, 16))));
     $$(".sec-head, .cv-block, .press-item").forEach((el) => el.classList.add("rv-rule"));
     $$(".cv-block h3, .press-stand, .press-read").forEach((el) => el.classList.add("rv"));
+    $$(".cv, .contact, .press").forEach((el) => el.classList.add("rv-top"));   // (each part's top rule draws across too)
     const arrive = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (!e.isIntersecting) return;
       e.target.classList.add("in");
       arrive.unobserve(e.target);
+      // (once a list has come in, its lines answer the pointer at once, not in their arriving order)
+      if (e.target.classList.contains("rv-stagger")) setTimeout(() => e.target.classList.add("done"), 2400);
     }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+    // the last frame opens out as it comes up (styles.css ties that to the scroll; where the browser can't, it's
+    // uncovered from its foot as the other pictures are), and the footer comes in over it once it's well up
+    const closing = $(".closing"), foot = $(".foot");
+    if (closing && !window.CSS?.supports?.("animation-timeline: view()")) closing.classList.add("rv-img");
+    if (closing && foot) {
+      foot.classList.add("rv-foot");
+      const ending = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        foot.classList.add("in");
+        ending.disconnect();
+      }, { threshold: 0.35 });
+      ending.observe(closing);
+    }
     $$(".split, .rv, .rv-stagger, .rv-img, .rv-rule").forEach((el) => arrive.observe(el));
+  }
+
+  /* ---------- The CV: a film with its page here is a link to it (a click opens it, as a frame does). Under the
+     pointer its still comes up beside the pointer and follows it, a little behind, leaning as it's carried; moving to
+     the next film, that one's still develops in over it. Only where there's a pointer to follow, and motion ---------- */
+  const cv = $("#cv"), cvRows = $$(".cv-row");
+  if (cv && cvRows.length && !reduceMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    const box = document.createElement("div");
+    box.className = "peek";
+    box.setAttribute("aria-hidden", "true");
+    document.body.appendChild(box);
+    const still = (slug) => bySlug.get(slug)?.stills?.[0];
+    let px = 0, py = 0, x = 0, y = 0, tilt = 0, raf = 0, row = null, placed = false;
+    const frame = () => {
+      const w = box.offsetWidth, h = box.offsetHeight;
+      // to the right of the pointer, level with it (to its left near the right edge; never under the header)
+      let tx = px + 28;
+      if (tx + w > window.innerWidth - 12) tx = px - 28 - w;
+      const ty = clamp(py - h / 2, bar.offsetHeight + 8, window.innerHeight - h - 8);
+      if (!placed) { x = tx; y = ty; placed = true; }
+      const dx = tx - x;
+      x += dx * 0.16;
+      y += (ty - y) * 0.16;
+      tilt += (clamp(dx * 0.05, -7, 7) - tilt) * 0.14;
+      box.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
+      raf = Math.abs(dx) > 0.3 || Math.abs(ty - y) > 0.3 || Math.abs(tilt) > 0.03 ? requestAnimationFrame(frame) : 0;
+    };
+    const run = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    const pick = (slug) => {
+      const p = bySlug.get(slug), s = still(slug);
+      if (!p || !s) return;
+      const [w, h] = p.dims?.[0] || [16, 9];
+      box.style.height = `${(box.offsetWidth * h / w).toFixed(1)}px`;   // (the still at its own shape)
+      const img = new Image();
+      img.alt = "";
+      img.decoding = "async";
+      img.src = `/media/thumbs/${s}.jpg`;
+      const on = () => requestAnimationFrame(() => requestAnimationFrame(() => img.classList.add("on")));
+      if (img.complete) on();
+      else img.addEventListener("load", on, { once: true });
+      box.appendChild(img);
+      // (the ones underneath go once the new one has covered them)
+      [...box.children].slice(0, -1).forEach((old) => setTimeout(() => old.remove(), 700));
+    };
+    const show = (r) => {
+      if (!row) placed = false;   // (it comes up where the pointer is, not where it was last)
+      row = r;
+      pick(r.getAttribute("href").slice(1));
+      box.classList.add("is-on");
+      run();
+    };
+    const hide = () => {
+      row = null;
+      box.classList.remove("is-on");
+    };
+    cv.addEventListener("pointerenter", () => {
+      cvRows.forEach((r) => { const s = still(r.getAttribute("href").slice(1)); if (s) new Image().src = `/media/thumbs/${s}.jpg`; });
+    }, { once: true });
+    cv.addEventListener("pointermove", (e) => { px = e.clientX; py = e.clientY; if (row) run(); }, { passive: true });
+    cv.addEventListener("pointerover", (e) => {
+      const r = e.target.closest(".cv-row");
+      if (r === row) return;
+      if (r) show(r);
+      else hide();
+    });
+    cv.addEventListener("pointerleave", hide);
+    cv.addEventListener("click", hide);
   }
 
   /* ======================================================================
