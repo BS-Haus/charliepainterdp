@@ -21,9 +21,6 @@ GROUP = {f["slug"]: g for g in ("narrative", "commercial") for f in content[g]} 
 FEATURED = {g: [FILMS[s] for s in content["featured"][g]] for g in ("narrative", "commercial")}
 PICKS = {s["slug"]: s["stills"] for s in content["showcase"]}   # the stills chosen for each film on the first screen
 REEL = [{"slug": f["slug"], "stills": PICKS[f["slug"]]} for g in ("narrative", "commercial") for f in FEATURED[g]]
-# the first screen shows every still in one frame, cropped to fill it. A still taller than the frame loses its top and
-# foot evenly unless it's named here: how far down the still the crop sits (0 the top, 50 the middle, 100 the foot)
-FOCUS = content.get("focus", {})
 
 
 def title_of(f):
@@ -44,6 +41,12 @@ def jpeg_size(name):
             return [int.from_bytes(data[i + 7:i + 9], "big"), int.from_bytes(data[i + 5:i + 7], "big")]
         i += 2 + size
     raise ValueError(f"no frame header in {name}.jpg")
+
+
+def shape(name):
+    """A still's shape: its width over its height."""
+    w, h = jpeg_size(name)
+    return f"{w / h:.4f}"
 
 
 def projects():
@@ -75,8 +78,9 @@ def group_section(group, first):
 
 
 def screen():
-    """The first screen's stills, three from each of the best films, one after another, all in the one frame; each knows
-    its half of the work, so the switch can change the reel (narrative to start with)"""
+    """The first screen's stills, three from each of the best films, one after another, each at its own shape (--a, its
+    width over its height: styles.css fits it into the room there is); each knows its half of the work, so the switch
+    can change the reel (narrative to start with)"""
     shots = []
     for show in REEL:
         for s in show["stills"]:
@@ -84,9 +88,8 @@ def screen():
             on = ' class="is-on"' if first else ""
             # only the first loads with the page; main.js gives the rest their source as they're coming up
             src = f'src="/media/stills/{s}.jpg" loading="eager"' if first else f'data-src="/media/stills/{s}.jpg"'
-            at = f' style="object-position: 50% {FOCUS[s]}%"' if s in FOCUS else ""
             shots.append(f'<img {src} alt="" data-slug="{show["slug"]}" data-group="{GROUP[show["slug"]]}" '
-                         f'decoding="async" draggable="false"{on}{at} />')
+                         f'decoding="async" draggable="false"{on} style="--a: {shape(s)}" />')
     return "\n          ".join(shots)
 
 
@@ -158,7 +161,7 @@ first = FILMS[REEL[0]["slug"]]
 out = (ROOT / "template.html").read_text()
 out = out.replace("{{NAME}}", name_mark())
 out = out.replace("{{NAME_TEXT}}", name_text())
-out = out.replace("{{SCREEN}}", screen())
+out = out.replace("{{SCREEN}}", screen()).replace("{{FIRST_SHAPE}}", shape(REEL[0]["stills"][0]))
 out = out.replace("{{TICKER}}", ticker())
 out = out.replace("{{FIRST_SLUG}}", first["slug"]).replace("{{FIRST_TITLE}}", esc(first["title"]))
 out = out.replace("{{FIRST_KIND}}", esc(KINDS.get(first["kind"], first["kind"])))

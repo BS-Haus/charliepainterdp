@@ -35,8 +35,8 @@
       // page: the film opens straight away. And should main.js never arrive, nothing stays held back)
       try {
         if (!html.dataset.film && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          html.classList.add("enter");
-          setTimeout(function () { if (!window.CP) html.classList.remove("enter", "intro"); }, 6000);
+          html.classList.add("enter", "opening");
+          setTimeout(function () { if (!window.CP) html.classList.remove("enter", "intro", "opening"); }, 6000);
           if (!sessionStorage.getItem("cp-intro")) html.classList.add("intro");
         }
       } catch (e) {}
@@ -68,10 +68,11 @@
 
   <!-- THE FIRST SCREEN, on one grid. Top left, on one line level with the places to go: the number of the film that's
        up, a thin line for each film that fills while its stills play, then its name and what it is. Under that the
-       stills from the work, three from each film, all in the one frame from margin to margin, still, one dissolving
-       into the next; View film comes up at the frame's foot while the pointer is on it (click the picture and that film opens). Under the
+       stills from the work, three from each film, each at its own shape (none is cropped), still, one dissolving
+       into the next; View film comes up at the picture's foot while the pointer is on it (click the picture and that film opens). Under the
        picture, his name, large, at the left, and at the right a small table of details: what he does, where he's
-       based, and the narrative / commercial switch. (The name seen there is the header's, laid over this one: this
+       based, and the narrative / commercial switch (on a phone, and in any upright window, the first screen is only as
+       tall as it needs and the selected works start under it: their switch is the one in view, so the details don't carry one). (The name seen there is the header's, laid over this one: this
        one keeps its place, and is what shows before the script has run.) It all comes in piece by piece as the page
        opens. Pinned; the page slides up over it. (Every arrow carries &#xFE0E;, which keeps it a plain arrow: phones otherwise draw it as an emoji.) (It
        isn't given the name "top" that the links back up use: a pinned thing is always "in view", so a link to it goes
@@ -85,7 +86,7 @@
         <span class="ticker-kind" id="ticker-kind">{{FIRST_KIND}}</span>
       </div>
     </div>
-    <div class="stage" id="stage">
+    <div class="stage" id="stage" style="--ar: {{FIRST_SHAPE}}">
       <a class="screen-link" id="screen" href="/{{FIRST_SLUG}}" aria-label="Open {{FIRST_TITLE}}">
         <span class="screen">
           {{SCREEN}}
@@ -98,7 +99,7 @@
       <div class="hero-details">
         <p class="hd-row"><span class="hd-key label" aria-hidden="true">Role</span><span class="hero-role">Director of Photography</span></p>
         <p class="hd-row hd-based"><span class="hd-key label" aria-hidden="true">Based</span><span>London, UK</span></p>
-        <div class="hd-row"><span class="hd-key label" aria-hidden="true">Work</span><div class="toggle label" role="radiogroup" aria-label="Work"><span class="thumb" aria-hidden="true"></span>{{TOGGLE}}</div></div>
+        <div class="hd-row hd-work"><span class="hd-key label" aria-hidden="true">Work</span><div class="toggle label" role="radiogroup" aria-label="Work"><span class="thumb" aria-hidden="true"></span>{{TOGGLE}}</div></div>
       </div>
     </div>
     <span class="hero-shade" aria-hidden="true"></span>

@@ -17,7 +17,7 @@
   $$(".year").forEach((y) => { y.textContent = new Date().getFullYear(); });
 
   const html = document.documentElement;
-  const hero = $(".hero"), screen = $("#screen"), allShots = $$("img", screen);
+  const hero = $(".hero"), stage = $("#stage"), screen = $("#screen"), allShots = $$("img", screen);
   // the reel that's showing: the stills from whichever half of the work is switched on (narrative to start with)
   let shots = allShots.filter((s) => s.dataset.group === allShots[0].dataset.group);
   const work = $("#work"), groupsEl = $("#groups"), bar = $("#bar");
@@ -35,6 +35,9 @@
      ====================================================================== */
   const nameSlot = $("#hero-name"), nameBig = $("#name");
   let letters = null, came = !html.classList.contains("enter");
+  // (what's under the first screen waits for it: where the selected works start on the same screen, their pictures
+  // develop once the first screen is in, not before it)
+  let settled = came, onSettled = null;
   if (!came) {
     letters = document.createElement("span");
     letters.className = "name-letters";
@@ -70,11 +73,13 @@
     if (came) return;
     came = true;
     html.classList.remove("enter", "intro");
-    setTimeout(() => { nameBig.classList.remove("is-split"); letters?.remove(); letters = null; }, 2600);
+    setTimeout(() => { settled = true; onSettled?.(); }, 950);
+    // (once it's all in: the whole name takes over from its letters, and the frame stops masking its picture)
+    setTimeout(() => { html.classList.remove("opening"); nameBig.classList.remove("is-split"); letters?.remove(); letters = null; }, 2600);
   };
 
   /* ======================================================================
-     THE SCREEN — three stills from each of the four films, all in the one frame, one dissolving into the next: the
+     THE SCREEN — three stills from each of the four films, each at its own shape, one dissolving into the next: the
      narrative films, or the commercial ones, whichever the switch is on. Top left is the film that's up, and a line
      for each film that fills while its stills are up; click one to go to that film, click the picture to open it. It
      rests while it's covered, while a film is open, and while the page is hidden
@@ -91,6 +96,19 @@
   };
   cast();
   let at = 0, t = 0, last = 0, frame = 0, covered = false, filled = -1, cur = shots[0];
+  // the frame is the still that's up: it takes that still's shape (styles.css fits it), and View film, which sits in
+  // its corner, is out for the moment the frame changes and comes back in its new place
+  const viewFilm = $(".view-film", screen);
+  const reframe = (shot, quietly) => {
+    const a = shot.style.getPropertyValue("--a").trim();
+    if (!a || stage.style.getPropertyValue("--ar").trim() === a) return;
+    stage.style.setProperty("--ar", a);
+    if (quietly) return;
+    viewFilm.style.transition = "none";
+    viewFilm.style.opacity = "0";
+    viewFilm.getBoundingClientRect();   // commit it
+    viewFilm.style.transition = viewFilm.style.opacity = "";
+  };
 
   const film = () => ticks.findIndex((tk) => tk.dataset.slug === shots[at].dataset.slug);
   // the films before are full and those after empty (set when the film changes); only the one that's up moves
@@ -115,6 +133,7 @@
       allShots.forEach((s) => s.classList.remove("was-on"));
       prev.classList.replace("is-on", "was-on");
       shot.classList.add("is-on");
+      reframe(shot);
       // the one underneath goes once the new one has covered it
       setTimeout(() => { if (!prev.classList.contains("is-on")) prev.classList.remove("was-on"); }, reduceMotion ? 0 : 1000);
     }
@@ -161,6 +180,18 @@
      slow network ---------- */
   if (!introDone) {
     const frame = $("#loader-frame"), count = $("#loader-count"), scr = $(".screen", screen);
+    // the small frame sits in the middle of the screen, which on a wide screen is inside the picture. Where the
+    // picture is somewhere else (a phone, an upright window: it's up under the header), the frame sits in the middle
+    // of the picture's place instead, so that it still opens out from inside the picture
+    const sit = () => {
+      frame.style.translate = "";
+      const r = frame.getBoundingClientRect(), s = scr.getBoundingClientRect();
+      if (!r.width || (r.top >= s.top && r.bottom <= s.bottom && r.left >= s.left && r.right <= s.right)) return;
+      const dx = s.left + s.width / 2 - r.left - r.width / 2, dy = s.top + s.height / 2 - r.top - r.height / 2;
+      frame.style.translate = dx.toFixed(1) + "px " + dy.toFixed(1) + "px";
+    };
+    sit();
+    window.addEventListener("resize", sit);
     const names = [...new Set($$(".tile").map((tl) => bySlug.get(tl.dataset.slug)?.stills[0]).filter(Boolean))];
     const imgs = names.map((n) => {
       const img = new Image();
@@ -172,6 +203,7 @@
     const firstReady = Promise.race([loaded(shots[0]), pause(5000)]);
     const finish = () => {
       // the screen takes the frame's shape, then lets go: it opens out to the whole picture
+      window.removeEventListener("resize", sit);
       const r = frame.getBoundingClientRect(), s = scr.getBoundingClientRect();
       scr.style.transition = "none";
       scr.style.clipPath = `inset(${r.top - s.top}px ${s.right - r.right}px ${s.bottom - r.bottom}px ${r.left - s.left}px)`;
@@ -249,8 +281,10 @@
   // the switch on the works' top line: how far the page comes before that line is level with the switch's place on
   // the first screen (till then it waits there), how far before it holds under the header, and how far across
   const carry = () => {
-    if (!scrollLinked) return;   // (otherwise the first screen keeps its own switch)
     html.classList.remove("carries");
+    // (otherwise the first screen keeps its own switch; and where the first screen has none — a phone, an upright
+    // window — the works' switch is simply where it is)
+    if (!scrollLinked || !switchSlot.getClientRects().length) return;
     html.classList.add("measuring");   // (the switch where it rests in the page)
     const a = switchSlot.getBoundingClientRect(), b = $(".toggle", carried).getBoundingClientRect();
     // (measured from the line the switch rides on, and from its place less whatever it's shifted by while coming in)
@@ -279,6 +313,7 @@
     bar.classList.toggle("is-docking", p > 0.99);   // the small name can be reached once it's there
     bar.classList.toggle("is-solid", y >= travel - 0.5);
     heroTop.classList.toggle("is-gone", p > 0.8);   // (the film's line can't be reached once it's faded away)
+    hero.classList.toggle("is-leaving", y > 4);     // (View film goes at once: his name is about to cross its corner)
     if ((c >= 0.999) !== covered) {
       covered = c >= 0.999;
       wake();
@@ -353,11 +388,13 @@
     setTimeout(() => { tile.classList.remove("rising"); tile.style.removeProperty("--d"); }, delay + 2400);
   };
   const reveal = new IntersectionObserver((entries) => {
+    if (!settled) return;   // (the first screen is still coming in: they're looked at again once it's in)
     entries.filter((e) => e.isIntersecting)
       .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top || a.boundingClientRect.left - b.boundingClientRect.left)
       .forEach((e, i) => { develop(e.target, Math.min(i, 5) * 120); reveal.unobserve(e.target); });
   }, { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
 
+  onSettled = () => $$(".tile:not(.in)").forEach((tile) => { reveal.unobserve(tile); reveal.observe(tile); });
   $$(".tile").forEach((tile) => {
     if (reduceMotion) tile.classList.add("in");
     else reveal.observe(tile);
