@@ -31,6 +31,10 @@
     (function () {
       var html = document.documentElement;
       html.classList.add("js");
+      // (a trial for phones, to compare: ?phone=full has the first screen fill the screen; ?phone=spill adds the still's
+      // light behind it. Without either, the page is as it is)
+      var trial = (location.search.match(/[?&]phone=(full|spill)(&|$)/) || [])[1];
+      if (trial) html.classList.add("phone-full", "phone-" + trial);
       // the first screen comes in piece by piece (styles.css, COMING IN): it's held back here, before anything paints,
       // and main.js lets it go. The intro plays first, once per visit. (Neither when the visit starts on a film's own
       // page: the film opens straight away. And should main.js never arrive, nothing stays held back)

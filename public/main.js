@@ -18,6 +18,27 @@
 
   const html = document.documentElement;
   const hero = $(".hero"), stage = $("#stage"), screen = $("#screen"), allShots = $$("img", screen);
+  // (the phone trial's light, ?phone=spill: each still has a small copy here, loaded when it first comes up, which
+  // shows while it does)
+  if (html.classList.contains("phone-spill")) {
+    const spill = document.createElement("div");
+    spill.className = "spill";
+    spill.setAttribute("aria-hidden", "true");
+    allShots.forEach((img) => {
+      const copy = document.createElement("img");
+      copy.alt = "";
+      copy.decoding = "async";
+      const follow = () => {
+        const on = img.classList.contains("is-on");
+        if (on && !copy.getAttribute("src")) copy.src = (img.dataset.src || img.getAttribute("src")).replace("/media/stills/", "/media/thumbs/");
+        copy.classList.toggle("is-on", on);
+      };
+      follow();
+      new MutationObserver(follow).observe(img, { attributes: true, attributeFilter: ["class"] });
+      spill.append(copy);
+    });
+    hero.prepend(spill);
+  }
   // the reel that's showing: the stills from whichever half of the work is switched on (narrative to start with)
   let shots = allShots.filter((s) => s.dataset.group === allShots[0].dataset.group);
   const work = $("#work"), groupsEl = $("#groups"), bar = $("#bar");
