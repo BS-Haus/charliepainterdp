@@ -259,7 +259,7 @@ def about_film(f):
 def page(film=None):
     """The site's head for the whole site, or for one film's own page."""
     if film is None:
-        still, title = "operationdynamo-c2", "Charlie Painter — Director of Photography, London"
+        still, title = "operationdynamo-h1", "Charlie Painter — Director of Photography, London"
         meta = {"TITLE": title, "OG_TITLE": "Charlie Painter — Director of Photography", "URL": f"{SITE}/",
                 "DESCRIPTION": "Charlie Painter is a London-based cinematographer working across narrative features, shorts and commercials. "
                                "Winner of Best Cinematography at SSIFF 2025 and a British Society of Cinematographers mentee.",

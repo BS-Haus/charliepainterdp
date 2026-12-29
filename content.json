@@ -37,6 +37,7 @@
         "iffilm-c4",
         "iffilm-c5"
       ],
+      "tile": "iffilm-c2",
       "tint": "#36200c",
       "era": "contemporary",
       "slug": "iffilm",
@@ -77,7 +78,7 @@
       },
       "stills": [
         "operationdynamo-c1",
-        "operationdynamo-c2",
+        "operationdynamo-h1",
         "operationdynamo-c3",
         "operationdynamo-c4",
         "operationdynamo-c5",
@@ -542,13 +543,13 @@
     {
       "slug": "operationdynamo",
       "stills": [
-        "operationdynamo-c2"
+        "operationdynamo-h1"
       ]
     },
     {
       "slug": "iffilm",
       "stills": [
-        "iffilm-c2"
+        "iffilm-h1"
       ]
     },
     {
