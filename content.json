@@ -31,13 +31,12 @@
         "id": "1088718265"
       },
       "stills": [
-        "iffilm-c1",
+        "iffilm-h1",
         "iffilm-c2",
         "iffilm-c3",
         "iffilm-c4",
         "iffilm-c5"
       ],
-      "tile": "iffilm-c2",
       "tint": "#36200c",
       "era": "contemporary",
       "slug": "iffilm",
@@ -549,7 +548,7 @@
     {
       "slug": "iffilm",
       "stills": [
-        "iffilm-h1"
+        "iffilm-c2"
       ]
     },
     {
